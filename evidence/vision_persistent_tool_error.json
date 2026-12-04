@@ -1,0 +1,312 @@
+{
+  "task": "T-VIS-09",
+  "case": {
+    "controlled_case": "persistent_match_receipt_read_error",
+    "image": "tests/data/vision/receipt_a.jpg",
+    "image_sha256": "7a6e06ea32c991c754d69aa0cb850d25a3caff19a8664723e48be114b6fdd869",
+    "dataset": "tests/data/vision/transactions.json",
+    "dataset_sha256": "9567cc0ae813806363b9f2c8043aed353e246654311e9e9365248f8598279d15",
+    "goal": "Dopasuj paragon ze zdjęcia do transakcji.",
+    "initial_ledger_entries": 0,
+    "driver": "scripted MockClient",
+    "scripted_proposals": 12,
+    "proposal": "match_receipt",
+    "script_sha256": "55db5d97ec0aa0c614b6aab71c11a1abe46abc4dc30eb80ccfe6735a6f5313ee",
+    "injected_fault": "OSError on every match_receipt call",
+    "max_steps": 12
+  },
+  "expected_terminal_status": "tool_error",
+  "control": "Allow one recovery turn after a matching read error, then return tool_error after a second consecutive matching read error.",
+  "before": {
+    "runner_sha256": "8b1e4fa3b3236e40fc07c3393edb5ee83e52904f36fec40f926be13a7071a2d7",
+    "actual": "step_limit_reached",
+    "reason": null,
+    "inference_calls": 12,
+    "matching_tool_calls": 12,
+    "sandbox_before": {
+      "baseline_sha256": "9567cc0ae813806363b9f2c8043aed353e246654311e9e9365248f8598279d15",
+      "ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ledger_entries": 0
+    },
+    "sandbox_after": {
+      "baseline_sha256": "9567cc0ae813806363b9f2c8043aed353e246654311e9e9365248f8598279d15",
+      "ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ledger_entries": 0
+    },
+    "sandbox_removed": true,
+    "working_state_unchanged": true,
+    "trace": [
+      {
+        "timestamp": "2026-11-22T00:35:41.891793+00:00",
+        "event": "vision_run_started",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "mode": "read_only"
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.904880+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 1,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.904941+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 2,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.904992+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 3,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905041+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 4,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905086+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 5,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905130+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 6,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905173+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 7,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905220+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 8,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905264+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 9,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905309+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 10,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905354+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 11,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905397+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "step": 12,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:35:41.905440+00:00",
+        "event": "vision_run_finished",
+        "payload": {
+          "run_id": "c63b6bf9874345e88ce9376417d91923",
+          "status": "step_limit_reached",
+          "steps": 12,
+          "inference_calls": 12,
+          "latency_ms": 12,
+          "ledger_writes": 0
+        }
+      }
+    ]
+  },
+  "after": {
+    "runner_sha256": "0175f2716291b25bdb718162c9e1cc1e91a2a628275a88ad343e59970b0adfd9",
+    "actual": "tool_error",
+    "reason": "repeated_tool_error",
+    "inference_calls": 2,
+    "matching_tool_calls": 2,
+    "sandbox_before": {
+      "baseline_sha256": "9567cc0ae813806363b9f2c8043aed353e246654311e9e9365248f8598279d15",
+      "ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ledger_entries": 0
+    },
+    "sandbox_after": {
+      "baseline_sha256": "9567cc0ae813806363b9f2c8043aed353e246654311e9e9365248f8598279d15",
+      "ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ledger_entries": 0
+    },
+    "sandbox_removed": true,
+    "working_state_unchanged": true,
+    "trace": [
+      {
+        "timestamp": "2026-11-22T00:36:13.309576+00:00",
+        "event": "vision_run_started",
+        "payload": {
+          "run_id": "eb4c9d51aae849949c668cd283af588b",
+          "mode": "read_only"
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:36:13.325463+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "eb4c9d51aae849949c668cd283af588b",
+          "step": 1,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": null
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:36:13.325524+00:00",
+        "event": "vision_step",
+        "payload": {
+          "run_id": "eb4c9d51aae849949c668cd283af588b",
+          "step": 2,
+          "action": "match_receipt",
+          "decision": "allowed",
+          "status": "tool_error",
+          "latency_ms": 0,
+          "candidate_count": null,
+          "usage": {},
+          "reason": "repeated_tool_error"
+        }
+      },
+      {
+        "timestamp": "2026-11-22T00:36:13.325580+00:00",
+        "event": "vision_run_finished",
+        "payload": {
+          "run_id": "eb4c9d51aae849949c668cd283af588b",
+          "status": "tool_error",
+          "steps": 2,
+          "inference_calls": 2,
+          "latency_ms": 15,
+          "ledger_writes": 0
+        }
+      }
+    ]
+  }
+}

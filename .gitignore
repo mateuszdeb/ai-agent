@@ -1,0 +1,31 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+traces/*
+!traces/.gitkeep
+.cache/
+.DS_Store
+.png
+
+# Local project documentation
+/specs/
+/docs/
+
+# Local application state
+/data/transaction_changes.jsonl
+data/*.jsonl.lock
+data/*.jsonl.web.lock
+data/vector_index.json
+
+# Local UI acceptance captures
+/evidence/ui_acceptance_*.png

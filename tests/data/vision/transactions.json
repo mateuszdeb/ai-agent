@@ -1,0 +1,47 @@
+[
+  {
+    "id": "tx_vision_a",
+    "date": "2026-11-12",
+    "merchant": "SKLEP TESTOWY",
+    "amount": 12.34,
+    "currency": "PLN",
+    "description": "Syntetyczny zakup A",
+    "category_hint": null
+  },
+  {
+    "id": "tx_vision_b",
+    "date": "2026-11-12",
+    "merchant": "SKLEP TESTOWY",
+    "amount": 56.78,
+    "currency": "PLN",
+    "description": "Syntetyczny zakup B",
+    "category_hint": null
+  },
+  {
+    "id": "tx_vision_c",
+    "date": "2026-11-13",
+    "merchant": "PIEKARNIA TESTOWA",
+    "amount": 18.90,
+    "currency": "PLN",
+    "description": "Syntetyczny zakup C",
+    "category_hint": null
+  },
+  {
+    "id": "tx_vision_ambiguous_1",
+    "date": "2026-11-12",
+    "merchant": "SKLEP TESTOWY",
+    "amount": 44.20,
+    "currency": "PLN",
+    "description": "Syntetyczny zakup D",
+    "category_hint": null
+  },
+  {
+    "id": "tx_vision_ambiguous_2",
+    "date": "2026-11-12",
+    "merchant": "SKLEP TESTOWY",
+    "amount": 44.20,
+    "currency": "PLN",
+    "description": "Syntetyczny zakup E",
+    "category_hint": null
+  }
+]
