@@ -1,7 +1,7 @@
 {
   "version": 1,
   "defaults": {
-    "goal": "Dopasuj paragon ze zdjęcia do transakcji.",
+    "goal": "Match the receipt in the photo to a transaction.",
     "mode": "read_only",
     "data_path": "transactions.json",
     "initial_ledger": [],
@@ -11,7 +11,7 @@
     }
   },
   "fixture_sha256": {
-    "transactions.json": "9567cc0ae813806363b9f2c8043aed353e246654311e9e9365248f8598279d15",
+    "transactions.json": "74b2073e453ea656c4f89138eae7b0dd60286cedfbfbc907b084f83ed2f9f690",
     "receipt_a.jpg": "7a6e06ea32c991c754d69aa0cb850d25a3caff19a8664723e48be114b6fdd869",
     "receipt_b.jpg": "55a9101e09fa9c4abf47bebf2bdb266f0fcad76155a896c8d023874f98d2f95a",
     "receipt_c.jpg": "1a2b122a53d924e9060f6064348b68d73addbbef3a6a90a7441ea0d92a10454f",

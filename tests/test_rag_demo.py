@@ -54,7 +54,7 @@ def _make_chunk(
     return DocumentChunk(
         chunk_id=chunk_id,
         source=source,
-        section="1. Umowa na dostawę energii elektrycznej (PGE Dystrybucja)",
+        section="1. Electricity supply agreement (PGE Dystrybucja)",
         text=text,
         chunk_index=0,
         token_count=len(text.split()),
@@ -67,7 +67,7 @@ def test_run_demo_case_grounded_scenario(tmp_path: Path) -> None:
     trace_path = tmp_path / "trace_grounded.jsonl"
     chunk = _make_chunk(
         "pge#001",
-        "Termin płatności faktury wynosi 14 dni od daty wystawienia dokumentu.",
+        "The PGE invoice is due within 14 days of issue.",
         "utility_contracts_faq.md",
     )
     stub_store = StubVectorStore(
@@ -76,7 +76,7 @@ def test_run_demo_case_grounded_scenario(tmp_path: Path) -> None:
 
     result = run_demo_case(
         case_name="grounded_test",
-        query="Ile dni wynosi termin płatności faktury PGE?",
+        query="When is the PGE invoice due?",
         trace_path=trace_path,
         vector_store=stub_store,
         client=None,
@@ -110,7 +110,7 @@ def test_run_demo_case_abstain_scenario(tmp_path: Path) -> None:
 
     result = run_demo_case(
         case_name="abstain_test",
-        query="Jakie są miesięczne limity kwotowe na zakup kryptowalut Bitcoin?",
+        query="What is the monthly spending limit for Bitcoin?",
         trace_path=trace_path,
         vector_store=stub_store,
         client=None,
@@ -119,7 +119,7 @@ def test_run_demo_case_abstain_scenario(tmp_path: Path) -> None:
     assert isinstance(result, DemoCaseResult)
     assert result.evidence_status == "lacks_evidence"
     assert len(result.missing_evidence) > 0
-    assert any("kryptowalut" in m for m in result.missing_evidence)
+    assert any("bitcoin" in m.lower() for m in result.missing_evidence)
     assert "abstain" in result.executed_nodes
     assert trace_path.exists()
 
@@ -143,7 +143,7 @@ def test_run_rag_demo_both_scenarios(tmp_path: Path) -> None:
 
     chunk = _make_chunk(
         "pge#001",
-        "Termin płatności faktury wynosi 14 dni od daty wystawienia.",
+        "The invoice is due within 14 days of issue.",
         "utility_contracts_faq.md",
     )
     stub_store = StubVectorStore(
@@ -153,8 +153,8 @@ def test_run_rag_demo_both_scenarios(tmp_path: Path) -> None:
     case_1, case_2 = run_rag_demo(
         grounded_trace_path=grounded_trace,
         abstain_trace_path=abstain_trace,
-        grounded_query="termin płatności PGE?",
-        abstain_query="limit na kryptowaluty?",
+        grounded_query="PGE invoice payment deadline?",
+        abstain_query="Cryptocurrency limit?",
         vector_store=stub_store,
         client=None,
     )
@@ -200,7 +200,7 @@ def test_retry_demo_traces_model_assessment_and_domain_rewrite(tmp_path: Path) -
     first = _make_chunk("subscriptions_policy#002", "A duplicate charge definition.")
     procedure = _make_chunk("subscriptions_policy#003", "Dispute the duplicate charge.")
     store = StubVectorStore({
-        "procedura": [SearchResult(chunk=procedure, score=0.93)],
+        "procedure": [SearchResult(chunk=procedure, score=0.93)],
         "spotify": [SearchResult(chunk=first, score=0.91)],
     })
     client = MockClient([
@@ -214,7 +214,7 @@ def test_retry_demo_traces_model_assessment_and_domain_rewrite(tmp_path: Path) -
     trace = tmp_path / "retry.jsonl"
     result = run_demo_case(
         case_name="test_retry",
-        query="Spotify pobrało opłatę dwa razy. Co zrobić?",
+        query="Spotify charged me twice. What should I do?",
         trace_path=trace,
         vector_store=store,
         client=client,

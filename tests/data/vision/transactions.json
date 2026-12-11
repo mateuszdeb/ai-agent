@@ -5,7 +5,7 @@
     "merchant": "SKLEP TESTOWY",
     "amount": 12.34,
     "currency": "PLN",
-    "description": "Syntetyczny zakup A",
+    "description": "Synthetic purchase A",
     "category_hint": null
   },
   {
@@ -14,7 +14,7 @@
     "merchant": "SKLEP TESTOWY",
     "amount": 56.78,
     "currency": "PLN",
-    "description": "Syntetyczny zakup B",
+    "description": "Synthetic purchase B",
     "category_hint": null
   },
   {
@@ -23,7 +23,7 @@
     "merchant": "PIEKARNIA TESTOWA",
     "amount": 18.90,
     "currency": "PLN",
-    "description": "Syntetyczny zakup C",
+    "description": "Synthetic purchase C",
     "category_hint": null
   },
   {
@@ -32,7 +32,7 @@
     "merchant": "SKLEP TESTOWY",
     "amount": 44.20,
     "currency": "PLN",
-    "description": "Syntetyczny zakup D",
+    "description": "Synthetic purchase D",
     "category_hint": null
   },
   {
@@ -41,7 +41,7 @@
     "merchant": "SKLEP TESTOWY",
     "amount": 44.20,
     "currency": "PLN",
-    "description": "Syntetyczny zakup E",
+    "description": "Synthetic purchase E",
     "category_hint": null
   }
 ]

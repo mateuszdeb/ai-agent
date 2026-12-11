@@ -386,7 +386,7 @@ def test_untrusted_model_text_never_becomes_a_script(e2e):
 
 
 # ---------------------------------------------------------------------------
-# 8) Reload (przeładowanie): resume through reads only
+# 8) Reload: resume through reads only
 
 
 def test_reload_resumes_the_pending_decision(e2e):

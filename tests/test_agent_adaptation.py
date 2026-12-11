@@ -114,8 +114,8 @@ def test_agent_adaptation_scenario_a_confirmation_required(tmp_path: Path) -> No
     # Step 3: Model observes confirmation_required, asks user for confirmation
     step3_response = {
         "text": (
-            "Zidentyfikowałem zduplikowaną transakcję Spotify tx_104 (24.99 PLN). "
-            "Usunięcie wymaga Twojego potwierdzenia (pending_del_tx_104)."
+            "I found a duplicate Spotify transaction tx_104 (24.99 PLN). "
+            "Deletion requires your approval (pending_del_tx_104)."
         ),
         "tool_calls": [],
         "latency_ms": 80,
@@ -126,7 +126,7 @@ def test_agent_adaptation_scenario_a_confirmation_required(tmp_path: Path) -> No
     mock_client = MockClient([step1_response, step2_response, step3_response])
 
     result = run_expense_agent(
-        goal="Sprawdź i usuń duplikat Spotify",
+        goal="Check and remove the duplicate Spotify charge",
         client=mock_client,
         trace_path=trace_file,
         changes_path=changes_file,
@@ -135,7 +135,7 @@ def test_agent_adaptation_scenario_a_confirmation_required(tmp_path: Path) -> No
 
     assert result["status"] == "completed"
     assert result["steps"] == 3
-    assert "potwierdzenia" in result["final_answer"]
+    assert "approval" in result["final_answer"]
 
     # Verify tx_104 was NOT deleted because user confirmation was required
     effective = load_effective_transactions(changes_path=changes_file)
@@ -174,8 +174,8 @@ def test_agent_adaptation_scenario_b_already_assigned(
     # Step 2: Model observes already_assigned and completes informing the user
     step2_response = {
         "text": (
-            "Transakcja tx_101 posiada już kategorię Groceries. "
-            "Brak konieczności zmian."
+            "Transaction tx_101 already has category Groceries. "
+            "No changes are needed."
         ),
         "tool_calls": [],
         "latency_ms": 60,
@@ -186,7 +186,7 @@ def test_agent_adaptation_scenario_b_already_assigned(
     mock_client = MockClient([step1_response, step2_response])
 
     result = run_expense_agent(
-        goal=f"Przypisz kategorię {proposal['category']} do transakcji tx_101",
+        goal=f"Assign category {proposal['category']} to transaction tx_101",
         client=mock_client,
         trace_path=trace_file,
         changes_path=changes_file,
@@ -195,7 +195,7 @@ def test_agent_adaptation_scenario_b_already_assigned(
 
     assert result["status"] == "completed"
     assert result["steps"] == 2
-    assert "posiada już kategorię Groceries" in result["final_answer"]
+    assert "already has category Groceries" in result["final_answer"]
     assert not changes_file.exists()
 
 
@@ -390,7 +390,7 @@ def test_agent_adapts_to_observation_not_fixed_response_script(tmp_path):
                 pending = observations[-1]
                 assert pending["status"] == "confirmation_required"
                 return {
-                    "text": f"Potwierdź {pending['action_id']}. Nic nie usunięto.",
+                    "text": f"Approve {pending['action_id']}. Nothing was deleted.",
                     "tool_calls": [],
                 }
             return {
@@ -404,14 +404,14 @@ def test_agent_adapts_to_observation_not_fixed_response_script(tmp_path):
             }
 
     result = run_expense_agent(
-        "Znajdź płatność za paliwo i poproś o zgodę na usunięcie",
+        "Find the fuel payment and request approval to delete it",
         client=ObservationDrivenClient(),
         trace_path=trace,
         changes_path=ledger,
         max_steps=4,
     )
     assert result["status"] == "completed"
-    assert "Nic nie usunięto" in result["final_answer"]
+    assert "Nothing was deleted" in result["final_answer"]
     events = [json.loads(line) for line in trace.read_text().splitlines()]
     outcomes = [
         event["payload"]["result"]
@@ -434,7 +434,7 @@ def test_malformed_tool_json_is_returned_to_model_and_traced(tmp_path):
                 assert (
                     json.loads(messages[-1]["content"])["status"] == "invalid_arguments"
                 )
-                return {"text": "Niepoprawne argumenty; operacja nie została wykonana."}
+                return {"text": "The action did not run due to invalid arguments."}
             return {
                 "tool_calls": [
                     {"id": "bad", "name": "search_transactions", "arguments": "{"}
@@ -442,7 +442,7 @@ def test_malformed_tool_json_is_returned_to_model_and_traced(tmp_path):
             }
 
     result = run_expense_agent(
-        "Sprawdź transakcje",
+        "Check transactions",
         client=CorrectingClient(),
         trace_path=trace,
         changes_path=tmp_path / "changes.jsonl",
@@ -487,7 +487,7 @@ def test_scenario_a_uses_observed_duplicate_then_requests_confirmation(
                 assert pending["status"] == "confirmation_required"
                 return {
                     "text": (
-                        f"Czy potwierdzasz {pending['action_id']}? Nic nie usunięto."
+                        f"Do you approve {pending['action_id']}? Nothing was deleted."
                     ),
                     "tool_calls": [],
                 }
@@ -502,7 +502,7 @@ def test_scenario_a_uses_observed_duplicate_then_requests_confirmation(
             }
 
     result = run_expense_agent(
-        "Sprawdź duplikaty i poproś o zgodę na usunięcie",
+        "Check duplicates and request approval to delete them",
         client=DuplicateReviewClient(),
         data_path=data_path,
         changes_path=changes_path,
@@ -580,7 +580,7 @@ def test_scenario_b_already_assigned_changes_next_tool_and_target(
             }
 
     result = run_expense_agent(
-        "Skategoryzuj zakupy bez nadpisywania istniejących kategorii",
+        "Categorize purchases and preserve existing categories",
         client=CategorizationClient(),
         data_path=data_path,
         changes_path=changes_path,
@@ -627,7 +627,7 @@ def test_model_cannot_self_approve_by_repeated_calls(controlled_dataset, tmp_pat
             }
 
     result = run_expense_agent(
-        "Usuń duplikat",
+        "Delete the duplicate",
         client=SelfApprovingClient(),
         data_path=data_path,
         changes_path=changes_path,

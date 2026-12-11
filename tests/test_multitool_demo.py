@@ -38,7 +38,7 @@ def valid_trace():
 
 
 def completed_result():
-    return {"status": "completed", "final_answer": "Potwierdzasz pending_del_tx_104?"}
+    return {"status": "completed", "final_answer": "Do you approve pending_del_tx_104?"}
 
 
 def test_validator_accepts_sequential_adaptation():

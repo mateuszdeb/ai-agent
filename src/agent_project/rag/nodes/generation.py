@@ -34,7 +34,7 @@ def _deterministic_grounded_synthesis(
     """Synthesize a deterministic answer directly from documents with citations."""
     if not documents:
         return (
-            "Brak wystarczających fragmentów w bazie do sformułowania odpowiedzi.",
+            "The retrieved excerpts do not provide enough evidence to answer.",
             [],
         )
 
@@ -77,14 +77,14 @@ def generate_grounded_answer_node(
             for doc in documents
         )
         prompt = (
-            "Odpowiedz na pytanie użytkownika WYŁĄCZNIE na podstawie fragmentów.\n"
-            "Podaj wprost wskazaną kwotę lub termin albo wszystkie udokumentowane "
-            "kroki procedury, zależnie od pytania. Pomiń poboczne informacje.\n"
-            "Dla KAŻDEGO stwierdzenia dodaj przypis: [source: <chunk_id>].\n"
-            "ZASADA: Cytuj wyłącznie podane chunk_id, nie zmyślaj źródeł.\n\n"
-            f"Pytanie: {query}\n\n"
-            f"Fragmenty:\n{context_str}\n\n"
-            "Odpowiedź z cytowaniami:"
+            "Answer in English using only the supplied excerpts.\n"
+            "State the requested amount or deadline, or list all documented "
+            "steps of the requested procedure. Omit unrelated information.\n"
+            "Cite every factual statement using [source: <chunk_id>].\n"
+            "Use only the supplied chunk IDs. Never invent sources.\n\n"
+            f"Question: {query}\n\n"
+            f"Excerpts:\n{context_str}\n\n"
+            "Answer with citations:"
         )
 
         try:
@@ -119,19 +119,19 @@ def abstain_node(
     """LangGraph node: Safely decline answering and name missing evidence."""
     query = state.get("original_query", state["query"])
     missing = state.get("missing_evidence") or []
-    missing_desc = ", ".join(missing) if missing else "brak dokumentów w kolekcji"
+    missing_desc = ", ".join(missing) if missing else "no supporting documents"
 
     if client is not None:
         prompt = (
-            f"Pytanie użytkownika: {query}\n"
-            f"Zidentyfikowany brak dowodów w bazie: {missing_desc}\n"
-            "Sformułuj uprzejmy, profesjonalny komunikat odmowy (abstention). "
-            "Wyjaśnij jasno, jakich informacji brakuje w dokumentach "
-            "oraz że nie można wygenerować odpowiedzi bez spekulacji."
+            f"User question: {query}\n"
+            f"Missing evidence in the collection: {missing_desc}\n"
+            "Write a brief refusal in English, addressed directly to the user. "
+            "Name the missing information and explain why the documents "
+            "do not support an answer."
         )
         fallback = (
-            "Nie mogę odpowiedzieć na to pytanie na podstawie dostępnej bazy wiedzy. "
-            f"Zidentyfikowany brak dowodów: {missing_desc}."
+            "I cannot answer this question from the available documents. "
+            f"Missing evidence: {missing_desc}."
         )
         try:
             resp = client.complete(messages=[{"role": "user", "content": prompt}])
@@ -143,10 +143,10 @@ def abstain_node(
     else:
         answer_mode = "heuristic"
         answer_text = (
-            "Nie mogę odpowiedzieć na to pytanie na podstawie dostępnych dokumentów. "
-            f"Zidentyfikowany brak dowodów: {missing_desc}. "
-            "Dostępna baza wiedzy obejmuje: budżet domowy, subskrypcje, media PGE "
-            "oraz zasady gwarancji i paragonów."
+            "I cannot answer this question from the available documents. "
+            f"Missing evidence: {missing_desc}. "
+            "The collection covers household budgeting, subscriptions, PGE utilities, "
+            "and warranty and receipt policies."
         )
 
     return {
@@ -171,9 +171,9 @@ def clarify_node(
         question = existing_question.strip()
     else:
         question = (
-            f"Twoje zapytanie '{query}' jest zbyt ogólne. "
-            "Doprecyzuj proszę, o jaką kategorię, dostawcę lub kwotę pytasz "
-            "(np. rachunki PGE, subskrypcja Spotify, zakupy w hipermarkecie)."
+            f"Your question '{query}' is too broad. "
+            "Which category, provider, or amount do you mean "
+            "(for example PGE bills, a Spotify subscription, or supermarket purchases)?"
         )
 
     return {

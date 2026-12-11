@@ -15,7 +15,7 @@ def test_index_documents_smoke(tmp_path: Path) -> None:
     docs_dir.mkdir()
     doc_file = docs_dir / "policy.md"
     doc_file.write_text(
-        "# Policy\n\nTermin płatności faktury wynosi 14 dni.",
+        "# Policy\n\nThe invoice is due in 14 days.",
         encoding="utf-8",
     )
     output_index = tmp_path / "index.json"
@@ -38,7 +38,7 @@ def test_index_main_cli(tmp_path: Path, capsys: object) -> None:
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir()
     (docs_dir / "test.md").write_text(
-        "# Test\n\nTreść dokumentu testowego.",
+        "# Test\n\nTest document content.",
         encoding="utf-8",
     )
     output_index = tmp_path / "cli_index.json"

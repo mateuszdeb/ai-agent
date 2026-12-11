@@ -171,15 +171,15 @@ def test_evaluate_single_query_correct_behavior() -> None:
 @pytest.mark.parametrize(
     ("answer", "expected_coverage"),
     [
-        ("Limit wynosi **2 500,00 zł** [source: c001].", 1.0),
-        ("Limit wynosi 12 500 zł [source: c001].", 0.0),
-        ("Limit wynosi 2500,50 PLN [source: c001].", 0.0),
+        ("The limit is **2 500,00 zł** [source: c001].", 1.0),
+        ("The limit is 12 500 zł [source: c001].", 0.0),
+        ("The limit is 2500,50 PLN [source: c001].", 0.0),
     ],
 )
 def test_grounded_answer_normalizes_pln_without_matching_other_values(
     answer: str, expected_coverage: float
 ) -> None:
-    chunk = _make_chunk("c001", "Limit wynosi 2500 PLN.", "invoices.md")
+    chunk = _make_chunk("c001", "The limit is 2500 PLN.", "invoices.md")
     item = _make_eval_item(expected_facts=["2500 PLN"]).model_copy(
         update={"relevant_chunks": ["c001"]}
     )
@@ -196,7 +196,7 @@ def test_abstention_on_answerable_query_does_not_count_as_success() -> None:
         expected_facts=["500 PLN"],
     )
     state = _make_state(
-        answer="Nie mogę potwierdzić limitu 500 PLN.",
+        answer="I cannot confirm the 500 PLN limit.",
         evidence_status="lacks_evidence",
     )
     result = evaluate_single_query(item, state)
@@ -526,7 +526,7 @@ def test_run_rag_evaluation_writes_report(tmp_path: Path) -> None:
         """[
   {
     "id": "file_01",
-    "query": "faktura",
+    "query": "invoice",
     "category": "ambiguous",
     "expected_behavior": "clarify",
     "expected_evidence_status": "ambiguous",

@@ -158,8 +158,8 @@ def verify_and_filter_citations(
     if hallucination_detected and fallback_to_abstain:
         invalid_desc = ", ".join(invalid_citations)
         default_refusal = (
-            "Nie mogę potwierdzić odpowiedzi na podstawie dostępnych dokumentów. "
-            f"Wykryto nieprawidłowe cytowania: {invalid_desc}."
+            "I cannot verify the answer from the available documents. "
+            f"Invalid citations: {invalid_desc}."
         )
         final_answer = abstain_message or default_refusal
         return VerificationResult(
@@ -216,7 +216,7 @@ def verify_citations_node(
     if verification.hallucination_detected and fallback_to_abstain:
         updates["evidence_status"] = "lacks_evidence"
         updates["missing_evidence"] = [
-            f"Wykryto halucynację cytowań: {', '.join(verification.invalid_citations)}"
+            f"Invalid citations: {', '.join(verification.invalid_citations)}"
         ]
 
     return updates

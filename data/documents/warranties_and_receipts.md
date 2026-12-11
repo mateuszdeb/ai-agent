@@ -1,30 +1,30 @@
-# Przechowywanie Paragonów, Gwarancje i Zwroty (Warranties and Receipts Policy)
+# Warranties, Receipt Retention, and Returns
 
-**Dokument źródłowy:** `data/documents/warranties_and_receipts.md`  
-**Wersja:** 2026.1  
-**Status:** Obowiązujący w gospodarstwie domowym  
-
----
-
-## 1. Okresy przechowywania dowodów zakupu
-
-Wszystkie rachunki, faktury i paragony podlegają obowiązkowi archiwizacji zgodnie z poniższymi regułami:
-1. **Paragony za zakupy spożywcze i bieżące (`Groceries`):** Przechowywane przez minimum **30 dni** od daty transakcji (dla celów ewentualnej reklamacji wadliwego towaru lub weryfikacji błędu kasowego).
-2. **Sprzęt elektroniczny, AGD, RTV i narzędzia:** Dowody zakupu muszą być przechowywane przez pełny okres odpowiedzialności sprzedawcy, czyli **24 miesiące (2 lata)** z tytułu rękojmi konsumenckiej.
-3. **Dokumenty rozliczeniowe (faktury imienne):** Przechowywane przez **5 lat** licząc od końca roku kalendarzowego, w którym upłynął termin płatności podatku.
+**Source document** `data/documents/warranties_and_receipts.md`
+**Version** 2026.1
+**Status** In force for the household
 
 ---
 
-## 2. Cyfrowa archiwizacja dla zakupów powyżej 500 PLN
+## 1. Proof-of-purchase retention periods
 
-W przypadku każdej transakcji na kwotę powyżej **500,00 PLN** (np. zakup sprzętu AGD lub elektroniki w sieciach handlowych typu Carrefour, MediaMarkt):
-* Wymagane jest sporządzenie czytelnego skanu lub zdjęcia paragonu w ciągu 48 godzin od zakupu.
-* Zdjęcie należy zapisać w chmurze domowej w folderze `Gwarancje_i_Faktury` z nazwą w formacie: `RRRR-MM-DD_NazwaSklepu_Kwota_Przedmiot.pdf`.
-* Ma to na celu zabezpieczenie przed wyblaknięciem termicznego druku na paragonie.
+1. **Groceries and everyday purchases.** Keep receipts for at least **30 days** from the transaction date to handle complaints or check checkout errors.
+2. **Electronics, appliances, audiovisual equipment, and tools.** Keep proof of purchase for the seller's full liability period of **24 months (2 years)** under the consumer warranty.
+3. **Named invoices.** Keep them for **5 years** from the end of the calendar year in which the tax payment was due.
 
 ---
 
-## 3. Polityka zwrotów towarów konsumpcyjnych
+## 2. Digital archiving for purchases over 500 PLN
 
-1. **Zakupy online (e-commerce):** Ustawowe prawo do odstąpienia od umowy bez podania przyczyny w terminie **14 dni kalendarzowych** od momentu doręczenia przesyłki.
-2. **Zakupy stacjonarne w hipermarketach (np. Carrefour):** Zwrot towaru niewadliwego dopuszczalny w terminie do **30 dni**, pod warunkiem posiadania paragonu fiskalnego oraz fabrycznego, nienaruszonego opakowania.
+For every purchase above **500,00 PLN**, including electronics and appliances from stores such as Carrefour or MediaMarkt:
+
+* Make a readable scan or photograph of the receipt within 48 hours of purchase.
+* Save the image to the household cloud folder `Gwarancje_i_Faktury` using the existing `RRRR-MM-DD_NazwaSklepu_Kwota_Przedmiot.pdf` file naming convention.
+* The digital copy protects against fading thermal print.
+
+---
+
+## 3. Consumer returns
+
+1. **Online purchases.** The policy records a right to cancel within **14 calendar days** of delivery without giving a reason.
+2. **In-store hypermarket purchases.** A non-defective item may be returned within **30 days** with a receipt and its original unopened packaging.

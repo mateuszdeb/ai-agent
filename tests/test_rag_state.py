@@ -17,8 +17,8 @@ from agent_project.rag.vector_store import SearchResult
 
 def test_create_initial_state():
     """Initial state creation initializes all fields with clean defaults."""
-    state = create_initial_state("  Jaki jest limit na zakupy spożywcze?  ")
-    assert state["query"] == "Jaki jest limit na zakupy spożywcze?"
+    state = create_initial_state("  What is the grocery spending limit?  ")
+    assert state["query"] == "What is the grocery spending limit?"
     assert state["retrieval_history"] == []
     assert state["documents"] == []
     assert state["evidence_status"] is None
@@ -43,7 +43,7 @@ def test_create_initial_state_empty_fails():
 
 def test_record_retrieval_accumulates_and_deduplicates():
     """record_retrieval updates history, accumulates documents, and deduplicates."""
-    state = create_initial_state("PGE faktura")
+    state = create_initial_state("PGE invoice")
     chunk1 = DocumentChunk(
         chunk_id="pge#001",
         source="pge.md",
@@ -56,7 +56,7 @@ def test_record_retrieval_accumulates_and_deduplicates():
         chunk_id="pge#002",
         source="pge.md",
         section="Termin",
-        text="Termin płatności 14 dni.",
+        text="Payment deadline of 14 days.",
         chunk_index=1,
         token_count=5,
     )
@@ -65,9 +65,9 @@ def test_record_retrieval_accumulates_and_deduplicates():
     res2 = SearchResult(chunk=chunk2, score=0.80)
 
     # First retrieval step
-    state1 = record_retrieval(state, "PGE faktura", [res1, res2])
+    state1 = record_retrieval(state, "PGE invoice", [res1, res2])
     assert len(state1["retrieval_history"]) == 1
-    assert state1["retrieval_history"][0]["query"] == "PGE faktura"
+    assert state1["retrieval_history"][0]["query"] == "PGE invoice"
     assert state1["retrieval_history"][0]["top_score"] == 0.85
     assert len(state1["documents"]) == 2
     assert state1["step_count"] == 1
@@ -108,13 +108,13 @@ def test_state_validation_invariants():
     assert "missing_evidence_not_named" in validate_rag_state(lacks_state)
 
     # 3. ambiguous without clarification question
-    ambig_state: RAGState = create_initial_state("Faktura")
+    ambig_state: RAGState = create_initial_state("Invoice")
     ambig_state["evidence_status"] = "ambiguous"
     ambig_state["clarification_question"] = "   "
     assert "empty_clarification_question" in validate_rag_state(ambig_state)
 
     # 4. Valid complete state
-    complete_state: RAGState = create_initial_state("Budżet")
+    complete_state: RAGState = create_initial_state("Budget")
     complete_state["evidence_status"] = "complete"
     complete_state["answer"] = "Limit to 2500 PLN [source: budget#001]."
     complete_state["citations"] = ["budget#001"]

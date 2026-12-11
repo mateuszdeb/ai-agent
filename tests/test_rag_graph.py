@@ -67,7 +67,7 @@ def _make_chunk(chunk_id: str, text: str, source: str = "doc.md") -> DocumentChu
 
 def test_decide_next_step_transitions():
     """Verify routing decision logic across all evidence statuses and retry counts."""
-    state = create_initial_state("Pytanie")
+    state = create_initial_state("Question")
 
     # 1. Complete -> generate_answer
     state["evidence_status"] = "complete"
@@ -115,7 +115,7 @@ def test_graph_direct_path_complete():
     """Path 1: Complete evidence directly produces answer with citations."""
     chunk = _make_chunk(
         "budget#001",
-        "Miesięczny limit na zakupy spożywcze to 2500 PLN.",
+        "The monthly grocery spending limit is 2500 PLN.",
         source="household_budget_policy.md",
     )
     stub_store = StubVectorStore({
@@ -123,7 +123,7 @@ def test_graph_direct_path_complete():
     })
 
     compiled = compile_rag_graph(vector_store=stub_store)  # type: ignore[arg-type]
-    initial = create_initial_state("Jaki jest limit na zakupy spożywcze?")
+    initial = create_initial_state("What is the grocery spending limit?")
     final_state = compiled.invoke(initial)
 
     assert final_state["evidence_status"] == "complete"
@@ -138,24 +138,24 @@ def test_graph_bounded_search_success():
     """Path 2: Partial evidence triggers query rewrite, second retrieval, and answer."""
     chunk_partial = _make_chunk(
         "spotify#001",
-        "Spotify subskrypcja plan premium.",
+        "Spotify Premium subscription plan.",
         source="subscriptions_policy.md",
     )
     chunk_complete = _make_chunk(
         "spotify#002",
-        "Procedura reklamacji opłat i duplikat transakcji Spotify opłata.",
+        "Spotify duplicate charge complaint procedure.",
         source="subscriptions_policy.md",
     )
 
     # First search matches 'spotify' with only partial chunk;
-    # rewritten search with 'duplikat' matches complete chunk.
+    # rewritten search with 'procedure' matches complete chunk.
     stub_store = StubVectorStore({
-        "duplikat": [SearchResult(chunk=chunk_complete, score=0.91)],
+        "procedure": [SearchResult(chunk=chunk_complete, score=0.91)],
         "spotify": [SearchResult(chunk=chunk_partial, score=0.65)],
     })
 
     compiled = compile_rag_graph(vector_store=stub_store)  # type: ignore[arg-type]
-    initial = create_initial_state("Spotify podwójna opłata")
+    initial = create_initial_state("Spotify duplicate charge")
     final_state = compiled.invoke(initial)
 
     # Should have retried exactly once and then completed with grounded answer
@@ -172,7 +172,7 @@ def test_graph_bounded_search_max_retries_abstain():
     """Loop bounding: after max_retries reached, router abstains rather than looping."""
     chunk_insufficient = _make_chunk(
         "spotify#001",
-        "Spotify subskrypcja.",
+        "Spotify subscription.",
         source="subscriptions_policy.md",
     )
     # Both initial and rewritten search return only insufficient chunk
@@ -184,14 +184,14 @@ def test_graph_bounded_search_max_retries_abstain():
         vector_store=stub_store,  # type: ignore[arg-type]
         max_retries=1,
     )
-    initial = create_initial_state("Spotify duplikat reklamacja zwrot")
+    initial = create_initial_state("Spotify duplicate charge complaint and refund")
     final_state = compiled.invoke(initial)
 
     # Must terminate without infinite loop and end with abstain after 1 retry
     assert final_state["retry_count"] == 1
     assert len(final_state["retrieval_history"]) == 2
     assert final_state["answer"] is not None
-    assert "Nie mogę odpowiedzieć" in final_state["answer"]
+    assert "I cannot answer" in final_state["answer"]
     assert final_state["citations"] == []
 
 
@@ -200,7 +200,7 @@ def test_graph_unanswerable_immediate_abstain():
     stub_store = StubVectorStore({})
 
     compiled = compile_rag_graph(vector_store=stub_store)  # type: ignore[arg-type]
-    query = "Jak rozliczyć zyski ze sprzedaży Bitcoin na giełdzie?"
+    query = "How do I account for profits from selling Bitcoin?"
     initial = create_initial_state(query)
     final_state = compiled.invoke(initial)
 
@@ -208,7 +208,7 @@ def test_graph_unanswerable_immediate_abstain():
     assert final_state["retry_count"] == 0
     assert final_state["answer"] is not None
     ans_low = final_state["answer"].lower()
-    assert "kryptowalut" in ans_low or "bitcoin" in ans_low
+    assert "cryptocurrency" in ans_low or "bitcoin" in ans_low
     assert final_state["citations"] == []
 
 
@@ -217,13 +217,13 @@ def test_graph_ambiguous_clarify():
     stub_store = StubVectorStore({})
 
     compiled = compile_rag_graph(vector_store=stub_store)  # type: ignore[arg-type]
-    initial = create_initial_state("faktura")
+    initial = create_initial_state("invoice")
     final_state = compiled.invoke(initial)
 
     assert final_state["evidence_status"] == "ambiguous"
     assert final_state["retry_count"] == 0
     assert final_state["clarification_question"] is not None
-    assert "faktura" in final_state["clarification_question"].lower()
+    assert "invoice" in final_state["clarification_question"].lower()
     assert final_state["citations"] == []
 
 
@@ -231,7 +231,7 @@ def test_graph_with_mock_client():
     """Verify execution graph with injected ModelClient for model-generated answer."""
     chunk = _make_chunk(
         "pge#001",
-        "Termin płatności faktury PGE wynosi 14 dni od wystawienia.",
+        "The PGE invoice is due in 14 days.",
         source="utility_contracts_faq.md",
     )
     stub_store = StubVectorStore({
@@ -239,17 +239,17 @@ def test_graph_with_mock_client():
     })
 
     mock_client = MockModelClient(
-        "Termin płatności to 14 dni [source: pge#001]."
+        "Payment is due in 14 days [source: pge#001]."
     )
 
     final_state = run_rag_pipeline(
-        "Jaki jest termin płatności PGE?",
+        "What is the PGE payment deadline?",
         vector_store=stub_store,  # type: ignore[arg-type]
         client=mock_client,  # type: ignore[arg-type]
     )
 
     assert final_state["evidence_status"] == "complete"
-    assert final_state["answer"] == "Termin płatności to 14 dni [source: pge#001]."
+    assert final_state["answer"] == "Payment is due in 14 days [source: pge#001]."
     assert final_state["citations"] == ["pge#001"]
 
 
@@ -259,7 +259,7 @@ def test_graph_with_real_vector_store():
     assert len(store) > 0
 
     final_state = run_rag_pipeline(
-        "Jaki jest miesięczny limit na zakupy spożywcze w Biedronce?",
+        "What is the monthly limit for groceries at Biedronka?",
         vector_store=store,
     )
 

@@ -95,7 +95,7 @@ Follow this decision pattern:
 - If a tool returns 'confirmation_required', ask user to confirm the action.
 - If a tool returns 'already_assigned', respect the existing category.
 - If a search returns no results, refine your query or notify the user.
-- Provide clear, structured final answers.
+- Provide clear, structured final answers in English.
 
 For expense reviews, scan duplicates and recent transactions, inspect suspicious
 items, and compare their amounts with budget baselines before reporting.
@@ -478,18 +478,18 @@ if __name__ == "__main__":
 
     print("Running Household Expense Checker Agent...")
     default_goal = (
-        "Przejrzyj ostatnie transakcje domowe, wykryj anomalie i duplikaty "
-        "samodzielnie analizując kwoty i merchantów, a następnie wskaż "
-        "transakcje normalne oraz te podejrzane/wymagające doprecyzowania."
+        "Review recent household transactions for anomalies and duplicate charges. "
+        "Compare amounts and merchants, then identify routine transactions "
+        "and those that look suspicious or need clarification."
     )
     user_goal = " ".join(sys.argv[1:]).strip() if len(sys.argv) > 1 else default_goal
 
-    print(f"Cel: {user_goal}\n")
+    print(f"Goal: {user_goal}\n")
     res = run_expense_agent(goal=user_goal)
-    print("\n--- Wynik agenta ---")
+    print("\n--- Agent result ---")
     print(f"Status: {res['status']}")
-    print(f"Kroki: {res['steps']}")
-    print(f"Ślad zapisano do: {res['trace_path']}")
+    print(f"Steps: {res['steps']}")
+    print(f"Trace saved to: {res['trace_path']}")
     if "final_answer" in res:
-        print("\nOdpowiedź końcowa:")
+        print("\nFinal answer:")
         print(res["final_answer"])

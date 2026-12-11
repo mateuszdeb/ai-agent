@@ -12,7 +12,7 @@ from agent_project.vision.model import VisionModelError
 from agent_project.vision.runner import run_vision_agent
 
 FIXTURES = Path(__file__).parent / "data" / "vision"
-GOAL = "Dopasuj paragon ze zdjęcia do transakcji."
+GOAL = "Match the receipt in the photo to a transaction."
 RECEIPT = {
     "merchant": "SKLEP TESTOWY",
     "purchase_date": "2026-11-12",

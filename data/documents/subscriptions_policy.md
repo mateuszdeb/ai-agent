@@ -1,32 +1,33 @@
-# Zasady Zarządzania Subskrypcjami i Płatnościami Cyklicznymi (Subscriptions Policy)
+# Subscription and Recurring Payment Policy
 
-**Dokument źródłowy:** `data/documents/subscriptions_policy.md`  
-**Wersja:** 2026.1  
-**Status:** Obowiązujący w gospodarstwie domowym  
-
----
-
-## 1. Dozwolone usługi cyfrowe i plany taryfowe
-
-W ramach kategorii `Subscriptions` dopuszczone są wyłącznie usługi o udokumentowanej wartości dla domowników:
-1. **Audio streaming (Spotify Polska):** Dopuszczalny plan indywidualny o stawce **24,99 PLN miesięcznie** lub plan rodzinny do 43,99 PLN miesięcznie.
-2. **Video streaming (VOD):** Maksymalnie dwa aktywne serwisy VOD w tym samym miesiącu kalendarzowym.
-3. **Usługi chmurowe i deweloperskie (np. PayPal XYZ_CLOUD_SRV):** Wszelkie subskrypcje narzędzi programistycznych, serwerów lub hostingu opłacane przez bramki płatnicze (np. PayPal) wymagają uzasadnienia i pobrania faktury VAT w terminie do 14 dni od pobrania opłaty.
+**Source document** `data/documents/subscriptions_policy.md`
+**Version** 2026.1
+**Status** In force for the household
 
 ---
 
-## 2. Detekcja zduplikowanych obciążeń (Duplicate Charges Policy)
+## 1. Approved digital services and plans
 
-Wystąpienie dwóch lub więcej obciążeń od tego samego dostawcy (np. Spotify Polska) w odstępie krótszym niż **48 godzin** na identyczną kwotę (np. 24,99 PLN) jest z zasady traktowane jako błąd rozliczeniowy operatora płatności lub przypadkowe podwójne zamówienie.
-
-### Procedura postępowania z duplikatem:
-1. Natychmiastowe oflagowanie drugiej transakcji jako `duplicate`.
-2. Zgłoszenie reklamacji do usługodawcy lub wystawienie wniosku o chargeback w banku.
-3. W systemie zarządczym transakcja oznaczona jako błąd powinna zostać skierowana do procedury usunięcia / korekty z wymaganym potwierdzeniem autoryzacyjnym użytkownika.
+The `Subscriptions` category covers services with documented value to the household.
+1. **Audio streaming (Spotify Polska).** The individual plan is allowed at **24,99 PLN per month**. The family plan is allowed up to 43,99 PLN per month.
+2. **Video streaming (VOD).** Up to two video streaming services may be active in the same calendar month.
+3. **Cloud and developer services (for example PayPal XYZ_CLOUD_SRV).** Subscriptions for developer tools, servers, or hosting paid through a payment gateway require a justification and a VAT invoice within 14 days of the charge.
 
 ---
 
-## 3. Anulowanie i rezygnacja z subskrypcji
+## 2. Definition of duplicate charges
 
-1. **Okres wypowiedzenia:** Wypowiedzenie usługi płatnej z góry musi nastąpić co najmniej na **48 godzin przed końcem bieżącego okresu rozliczeniowego**, aby uniknąć naliczenia opłaty za kolejny miesiąc.
-2. **Audyt kwartalny:** W ostatnim tygodniu każdego kwartału przeprowadzany jest przegląd historii transakcji pod kątem subskrypcji nieużywanych przez okres dłuższy niż 30 dni.
+Two or more identical charges from the same provider, such as Spotify Polska, within **48 hours** count as a payment processor error or an accidental duplicate order. An example is a repeated charge of 24,99 PLN.
+
+### Procedure for handling a duplicate charge
+
+1. Flag the second transaction as a duplicate immediately.
+2. File a complaint with the service provider or request a chargeback from the bank.
+3. Route the transaction for removal or correction in the household system with explicit user approval.
+
+---
+
+## 3. Subscription cancellation and review
+
+1. **Notice period.** Cancel prepaid services at least **48 hours before the end of the current billing period** to avoid the next monthly charge.
+2. **Quarterly review.** In the last week of each quarter, review transaction history for subscriptions that have been unused for more than 30 days.

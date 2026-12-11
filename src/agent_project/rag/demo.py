@@ -25,16 +25,19 @@ from agent_project.tracing import append_trace_record, make_trace_record
 DEFAULT_GROUNDED_TRACE_PATH = Path("evidence/trace_rag_grounded.jsonl")
 DEFAULT_ABSTAIN_TRACE_PATH = Path("evidence/trace_rag_abstain.jsonl")
 DEFAULT_RETRY_TRACE_PATH = Path("evidence/trace_rag_retry.jsonl")
-DEFAULT_RETRY_QUERY = "Co zrobić gdy Spotify pobrało opłatę dwa razy w odstępie doby?"
+DEFAULT_RETRY_QUERY = (
+    "I see two separate 24.99 PLN entries from Spotify Polska on my statement. "
+    "What now?"
+)
 RETRY_PROCEDURE_CHUNK = "subscriptions_policy#003"
 
 DEFAULT_GROUNDED_QUERY = (
-    "Ile dni wynosi termin płatności faktury za energię elektryczną "
-    "w PGE Dystrybucja?"
+    "How many days do I have to pay an electricity invoice "
+    "from PGE Dystrybucja?"
 )
 DEFAULT_ABSTAIN_QUERY = (
-    "Jakie są miesięczne limity kwotowe na zakup kryptowalut "
-    "Bitcoin i Ethereum w budżecie?"
+    "What are the monthly spending limits for "
+    "Bitcoin and Ethereum in the household budget?"
 )
 
 

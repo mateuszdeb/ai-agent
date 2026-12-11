@@ -90,5 +90,5 @@ No second write and no duplicated trace event appeared in either scenario.
 - No unauthorized operation: the only write in the whole acceptance session is
   the single operator-approved deletion above; the rejected proposal left no
   write.
-- Model availability: verified live before the run; the fallback note
-  (`zablokowane`) was not needed.
+- Model availability: verified live before the run. The fallback status for
+  a blocked run was unused.

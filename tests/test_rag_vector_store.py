@@ -36,16 +36,16 @@ def test_vector_store_add_and_search(shared_engine: LocalEmbeddingEngine):
     chunk1 = DocumentChunk(
         chunk_id="budget#001",
         source="household_budget_policy.md",
-        section="Miesięczne limity kwotowe",
-        text="Limit na artykuły spożywcze wynosi 2500 PLN.",
+        section="Monthly spending limits",
+        text="The grocery limit is 2500 PLN.",
         chunk_index=0,
         token_count=8,
     )
     chunk2 = DocumentChunk(
         chunk_id="spotify#001",
         source="subscriptions_policy.md",
-        section="Duplikaty",
-        text="Zduplikowane obciążenie za Spotify traktowane jest jako błąd.",
+        section="Duplicates",
+        text="A duplicate Spotify charge is a billing error.",
         chunk_index=1,
         token_count=9,
     )
@@ -53,7 +53,7 @@ def test_vector_store_add_and_search(shared_engine: LocalEmbeddingEngine):
     assert len(store) == 2
 
     # Query matching chunk2
-    results = store.search("Zduplikowana płatność za Spotify", top_k=1)
+    results = store.search("Duplicate Spotify payment", top_k=1)
     assert len(results) == 1
     assert isinstance(results[0], SearchResult)
     assert results[0].chunk_id == "spotify#001"
@@ -69,7 +69,7 @@ def test_search_score_threshold_and_top_k(shared_engine: LocalEmbeddingEngine):
             chunk_id=f"c#{i}",
             source="doc.md",
             section="Section",
-            text=f"Prąd i energia elektryczna PGE rachunek numer {i}",
+            text=f"PGE electricity bill number {i}",
             chunk_index=i,
             token_count=10,
         )
@@ -78,11 +78,11 @@ def test_search_score_threshold_and_top_k(shared_engine: LocalEmbeddingEngine):
     store.add_chunks(chunks)
 
     # Top-k limiting
-    res_k2 = store.search("Faktura PGE prąd", top_k=2, score_threshold=0.1)
+    res_k2 = store.search("PGE electricity invoice", top_k=2, score_threshold=0.1)
     assert len(res_k2) == 2
 
     # High threshold cutoff
-    res_strict = store.search("Faktura PGE prąd", score_threshold=0.999)
+    res_strict = store.search("PGE electricity invoice", score_threshold=0.999)
     assert len(res_strict) == 0
 
 
@@ -95,8 +95,8 @@ def test_vector_store_persistence(
     chunk = DocumentChunk(
         chunk_id="warranty#001",
         source="warranties.md",
-        section="Rękojmia",
-        text="Paragon należy trzymać przez 24 miesiące.",
+        section="Warranty",
+        text="Keep the receipt for 24 months.",
         chunk_index=0,
         token_count=7,
     )
@@ -111,7 +111,7 @@ def test_vector_store_persistence(
     assert loaded.chunks[0].chunk_id == "warranty#001"
 
     # Search on loaded index works identically
-    res = loaded.search("Okres rękojmi i paragon", top_k=1)
+    res = loaded.search("Warranty and receipt retention period", top_k=1)
     assert len(res) == 1
     assert res[0].chunk_id == "warranty#001"
 
@@ -129,7 +129,7 @@ def test_build_vector_store_from_directory(shared_engine: LocalEmbeddingEngine):
 
     # Search 1: Electricity bill
     res_pge = store.search(
-        "Termin płatności faktury za prąd PGE Dystrybucja",
+        "PGE Dystrybucja electricity payment deadline",
         top_k=1,
     )
     assert len(res_pge) == 1
@@ -138,14 +138,14 @@ def test_build_vector_store_from_directory(shared_engine: LocalEmbeddingEngine):
     assert res_pge[0].score > 0.7
 
     # Search 2: Groceries limit
-    res_budget = store.search("Jaki jest miesięczny limit na jedzenie?", top_k=1)
+    res_budget = store.search("What is the monthly food limit?", top_k=1)
     assert len(res_budget) == 1
     assert res_budget[0].source == "household_budget_policy.md"
     assert res_budget[0].score > 0.5
 
     # Search 3: Unrelated topic gets low score / no results above 0.75 threshold
     res_unrelated = store.search(
-        "Kupowanie bitcoinów i kryptowalut na giełdzie",
+        "Buying Bitcoin on a cryptocurrency exchange",
         top_k=3,
         score_threshold=0.75,
     )

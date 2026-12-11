@@ -61,13 +61,13 @@ def test_agent_multi_step_investigation(tmp_path) -> None:
     # Step 4: Model provides final structured answer
     step4_response = {
         "text": (
-            "## Raport wydatków domowych\n\n"
-            "### Rutynowe: Biedronka (142.50 PLN), Apteka DOZ (68.40 PLN)\n\n"
-            "### Wymagające uwagi:\n"
-            "- Spotify Polska: potencjalny duplikat (tx_103 i tx_104)\n"
-            "- Carrefour Hipermarket: 1850 PLN — powyżej normy\n"
-            "- PAYPAL *XYZ_CLOUD_SRV: nieznany odbiorca\n"
-            "- PGE Dystrybucja tx_110: 541.20 PLN vs średnia 412.65 PLN"
+            "## Household spending report\n\n"
+            "### Routine purchases: Biedronka (142.50 PLN), Apteka DOZ (68.40 PLN)\n\n"
+            "### Needs attention:\n"
+            "- Spotify Polska: potential duplicate (tx_103 and tx_104)\n"
+            "- Carrefour Hipermarket: 1850 PLN — above the baseline\n"
+            "- PAYPAL *XYZ_CLOUD_SRV: unrecognized merchant\n"
+            "- PGE Dystrybucja tx_110: 541.20 PLN vs average 412.65 PLN"
         ),
         "tool_calls": [],
         "latency_ms": 200,
@@ -80,7 +80,7 @@ def test_agent_multi_step_investigation(tmp_path) -> None:
     )
 
     result = run_expense_agent(
-        goal="Sprawdź transakcje domowe i wykryj anomalie",
+        goal="Review household transactions for anomalies",
         client=mock_client,
         trace_path=trace_file,
         max_steps=10,

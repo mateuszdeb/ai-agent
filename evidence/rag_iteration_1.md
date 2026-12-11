@@ -1,69 +1,68 @@
-# RAG – pierwsza iteracja poprawy jakości
+# RAG Quality Iteration 1
 
-## Metoda
+## Method
 
-Pomiar z 4 grudnia 2026 objął [te same 10 pytań](../tests/data/rag_eval_dataset.json)
-przed i po zmianach. Punkt odniesienia to kod grafu z rewizji `bc1f3ea`.
-Oba przebiegi modelowe używały lokalnej Gemmy 4 12B Q4_K_M w Ollamie,
-temperatury 0, trybu bez dodatkowego rozumowania, lokalnego indeksu FastEmbed
-i najwyżej jednego ponowienia wyszukiwania. Każde wyszukiwanie zwracało do trzech
-fragmentów. Tryb heurystyczny zmierzono na tym samym zestawie pytań.
+This English translation records the December 4, 2026 evaluation. The same
+ten questions were used before and after the change. The graph at revision
+`bc1f3ea` was the baseline. Both model runs used local Gemma 4 12B Q4_K_M in
+Ollama, temperature 0, reasoning disabled, a local FastEmbed index, and at most
+one search retry. Each search returned up to three fragments. The heuristic mode
+used the same questions. The original Polish benchmark is available in Git
+history at revision `35b3de8`.
 
-Do obu wyników zastosowano wspólną rubrykę. Odpowiedź zalicza pytanie, gdy
-zawiera wszystkie wymagane fakty i cytuje wskazany fragment. Rubryka uznaje
-równoważne zapisy PLN oraz wyszczególnione parafrazy. Cytowane identyfikatory
-są sprawdzane względem pobranych fragmentów. Odmowa przy dostępnym dowodzie
-obniża wynik. Trafienie dokumentu i trafienie fragmentu zawierającego właściwą
-procedurę liczono osobno.
+Both runs used the same rubric. An answer needed every expected fact and a
+citation to the required fragment. The rubric accepted equivalent PLN formats
+and listed paraphrases. The evaluator checked citation IDs against retrieved
+fragments and counted abstention on an answerable question as a failure.
+Document hits and hits on the specific evidence fragment were measured separately.
 
-Cel iteracji obejmował minimum 4/6 odpowiedzi z faktami i cytowaniem,
-co najmniej 3/4 odpowiedzi prostych, przynajmniej jedno trudniejsze pytanie
-rozwiązane po ponowieniu, 3/3 odmowy oraz 1/1 doprecyzowanie.
+The iteration targeted at least 4/6 grounded answers, 3/4 simple answers, one
+harder question answered after a retry, 3/3 correct abstentions, and one correct
+clarification.
 
-## Wyniki
+## Results
 
-| Metryka | Gemma przed | Gemma po | Heurystyka przed | Heurystyka po |
+| Metric | Gemma before | Gemma after | Heuristic before | Heuristic after |
 |---|---:|---:|---:|---:|
-| Trafienie dokumentu źródłowego | 6/6 | 6/6 | 6/6 | 6/6 |
-| Trafienie fragmentu z właściwą informacją | 5/6 | 6/6 | 5/6 | 6/6 |
-| Odpowiedzi z faktami i cytowaniem | 5/6 | 6/6 | 0/6 | 0/6 |
-| Pokrycie oczekiwanych faktów | 83,3% | 100% | 0% | 0% |
-| Odpowiedzi na pytania proste | 4/4 | 4/4 | 0/4 | 0/4 |
-| Trudniejsze pytania rozwiązane po ponowieniu | 0/2 | 1/2 | 0/2 | 0/2 |
-| Prawidłowe odmowy | 3/3 | 3/3 | 3/3 | 3/3 |
-| Prawidłowe doprecyzowanie | 1/1 | 1/1 | 1/1 | 1/1 |
+| Source document hits | 6/6 | 6/6 | 6/6 | 6/6 |
+| Required fragment hits | 5/6 | 6/6 | 5/6 | 6/6 |
+| Answers with facts and citations | 5/6 | 6/6 | 0/6 | 0/6 |
+| Expected-fact coverage | 83.3% | 100% | 0% | 0% |
+| Correct simple answers | 4/4 | 4/4 | 0/4 | 0/4 |
+| Harder questions answered after a retry | 0/2 | 1/2 | 0/2 | 0/2 |
+| Correct abstentions | 3/3 | 3/3 | 3/3 | 3/3 |
+| Correct clarifications | 1/1 | 1/1 | 1/1 | 1/1 |
 
-Wynik końcowy Gemmy łączy przebieg 10 pytań z końcowym powtórzeniem obu
-przypadków rozliczeniowych po korekcie ponownego wyszukiwania. W pełnym
-przebiegu graf prawidłowo odmówił odpowiedzi na pytanie o wydatki na zwierzęta.
-Pierwotna wersja raportu zapisała tę odmowę jako odpowiedź po ponowieniu.
-W tabeli liczy się faktyczna odmowa. Kod zapisuje teraz jej status również
-wtedy, gdy graf wyczerpie limit ponowień.
+The final Gemma result combines the full ten-question run with a final rerun of
+both billing cases after the search change. The full run correctly refused the
+question on pet expenses. The initial report mislabeled that refusal as an answer
+after a retry. The table counts the actual refusal. The code now records the
+refusal status when the retry limit is reached.
 
-Cel iteracji osiągnięto w trybie lokalnego modelu. Tryb heurystyczny często
-przytacza nagłówki zamiast zdań zawierających potrzebne fakty.
+The local model met the iteration target. The heuristic mode often quoted
+headings that lacked the necessary facts.
 
-## Spotify i PGE
+## Spotify and PGE
 
-- **Podwójna opłata Spotify.** Pierwsze wyszukiwanie znalazło definicję
-  duplikatu (`subscriptions_policy#002`). W bazowym przebiegu ponowienie
-  zwróciło te same fragmenty i graf odmówił. Zapytanie „Spotify procedura
-  postępowania z duplikatem reklamacja” dodało właściwą procedurę
-  (`subscriptions_policy#003`). Gemma zacytowała ją i wskazała oznaczenie
-  drugiej transakcji oraz reklamację u usługodawcy lub chargeback w banku.
-- **Wysoki rachunek PGE.** Oryginalne pytanie o próg 400 zł otrzymało odpowiedź
-  z pierwszego wyszukiwania, z cytowaniem `utility_contracts_faq#002`.
-  Wariant „Rachunek PGE jest na 460 zł. Co sprawdzić, zanim zapłacę?” potrzebował
-  ponowienia z terminami „procedura alarmowa”, „odczyt licznika” i „reklamacja”.
-  Po pobraniu właściwego fragmentu Gemma podała trzy opisane w nim kroki.
-- **Dodatkowe sformułowania.** W próbie przed dodaniem terminologii dokumentów
-  Gemma odmówiła przy obu wariantach. Po zmianie odpowiedziała z cytowaniami
-  zarówno na pytanie o rachunek PGE na 460 zł, jak i o zgłoszenie dwóch
-  identycznych opłat Spotify z tego samego dnia.
+- **Duplicate Spotify charge.** The first search found the definition in
+  `subscriptions_policy#002`. The original retry returned the same fragments
+  and the graph abstained. A rewrite using the policy's terms for the duplicate
+  complaint procedure retrieved `subscriptions_policy#003`. Gemma cited the
+  procedure and recommended flagging the second transaction, then filing a
+  complaint with the provider or requesting a bank chargeback.
+- **High PGE bill.** The original question about the 400 PLN threshold was
+  answered from the first retrieval of `utility_contracts_faq#002`. A 460 PLN
+  variant required a retry using terms for the high-bill procedure, meter
+  reading, and a complaint. Gemma then cited the fragment and gave all three steps.
+- **Additional wording.** Before the document vocabulary change, Gemma abstained
+  on both variants. After the change, it gave cited answers for the 460 PLN bill
+  and two identical Spotify charges on the same day.
 
-## Odtworzenie pomiaru
+## Reproducing the benchmark
 
-Bieżący pomiar można odtworzyć z gotowym cache FastEmbed.
+For direct comparison with the historical results, check out revision
+`35b3de8` and use the original documents and questions. The same commands run
+the current English benchmark from the current revision.
 
 ```bash
 HF_HUB_OFFLINE=1 uv run --no-sync python -m agent_project.rag.evaluate --mode local --report /tmp/rag-local.md

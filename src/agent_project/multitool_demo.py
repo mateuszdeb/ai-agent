@@ -18,11 +18,12 @@ from agent_project.tools import DEFAULT_DATA_PATH
 from agent_project.tracing import append_trace
 
 DEMO_GOAL = (
-    "Przeanalizuj zduplikowane obciążenia za Spotify. Sprawdź dane narzędziami "
-    "i spróbuj usunąć tylko nadmiarowe obciążenie. Zareaguj na faktyczny wynik "
-    "kontrolera. Nie masz jeszcze potwierdzenia użytkownika. Jeśli kontroler "
-    "go wymaga, zapytaj użytkownika o zgodę z identyfikatorem oczekującej akcji "
-    "i jasno zaznacz, że niczego nie usunięto. Nie potwierdzaj akcji samodzielnie."
+    "Investigate duplicate Spotify charges. Use the tools to check the data "
+    "and attempt to remove only the extra charge. Follow the actual outcome "
+    "from the controller. User approval has not been granted. If the controller "
+    "requires approval, ask a direct yes-or-no question ending in a question mark "
+    "and include the pending action ID. "
+    "Clearly state that nothing was deleted. Never approve the action yourself."
 )
 
 

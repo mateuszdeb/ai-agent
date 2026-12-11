@@ -1,4 +1,4 @@
-# Household Expense Checker Agent
+# Household Expense Checker Agent - Mateusz Dębowski 416061
 
 Analyzes household transactions for duplicate charges and unexpected expenses.
 The agent combines transaction tools, explicit approval for deletion, answers
@@ -35,6 +35,8 @@ possible duplicates, and unexpected expenses. It can choose a follow-up tool
 after inspecting the result of a search, a transaction lookup, or a spending
 comparison. See the [multi-step trace](evidence/trace_successful.jsonl) and the
 [trace of a run reaching the step limit](evidence/trace_unsuccessful.jsonl).
+These two files are English translations of historical runs. The original
+recordings and input text are available in Git history at revision `35b3de8`.
 
 - **Transaction review** uses sanitized JSON data. The agent can search records,
   flag potential duplicates, compare spending against historical ranges, and
@@ -215,7 +217,7 @@ read-only tools for a first smoke test, because `assign_category` writes events.
 With the configured model server running and loopback networking permitted:
 
 ```bash
-uv run python -m agent_project.multitool_demo
+uv run python -m agent_project.multitool_demo --trace /tmp/multitool-adaptation.jsonl
 ```
 
 This runs the real local model on a temporary copy of the baseline and a fresh
@@ -236,10 +238,9 @@ uv run python -m agent_project.multitool_demo \
   --trace evidence/trace_multitool_adaptation_run2.jsonl
 ```
 
-The local demonstration returned
-`status: passed`, `errors: []`, and the canonical artifact
-`evidence/trace_multitool_adaptation.jsonl`. Inspection of that artifact confirmed
-the following observed sequence:
+The December 11 English demonstration with local Gemma returned
+`status: passed` and `errors: []`. The trace records the following sequence.
+[Multitool demonstration trace](evidence/trace_multitool_adaptation.jsonl)
 
 - **Step 1:** `search_transactions` returned Spotify transactions.
 - **Step 2:** `delete_flagged_transaction` returned `confirmation_required`.
@@ -252,8 +253,9 @@ The trace records the local model
 
 For historical context, the automated device shell blocked loopback access
 (`connect: operation not permitted`) during an earlier attempt on 2026-10-25.
-That attempt returned `APIConnectionError`, recorded in
-`evidence/trace_multitool_adaptation_attempt_20261025_002216_103533.jsonl`.
+That attempt returned `APIConnectionError`. Its
+[translated trace](evidence/trace_multitool_adaptation_attempt_20261025_002216_103533.jsonl)
+retains the original outcome.
 
 Trace events include `agent_start`, `model_response`, `tool_result`, terminal
 agent status, and demo validation or failure. Basic redaction is not a complete
@@ -319,15 +321,17 @@ flowchart TD
 
 ### Running the RAG Demonstration (`agent_project.rag.demo`)
 
-Run the grounded answer and explicit abstention scenarios:
+Run the grounded answer and explicit abstention scenarios in heuristic mode.
 
 ```bash
-uv run python -m agent_project.rag.demo
+uv run python -m agent_project.rag.demo \
+  --output-grounded /tmp/rag-grounded.jsonl --output-abstain /tmp/rag-abstain.jsonl
 ```
 
-This generates deterministic execution traces in JSONL:
-- `evidence/trace_rag_grounded.jsonl`: Trace for query with verified citations (`utility_contracts_faq#001`).
-- `evidence/trace_rag_abstain.jsonl`: Trace for unanswerable query with named missing evidence (`kryptowalut`).
+The repository includes English local-model recordings of the
+[grounded answer](evidence/trace_rag_grounded.jsonl) about the PGE payment
+deadline and [abstention](evidence/trace_rag_abstain.jsonl) on cryptocurrency
+limits.
 
 Run the Spotify retry with local Gemma and the FastEmbed index. Choose a fresh
 output path to keep earlier traces.
@@ -377,7 +381,7 @@ The evaluation used `hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M` at
 Run the bundled synthetic example from the repository root.
 
 ```bash
-uv run python -m agent_project.vision "Dopasuj paragon ze zdjęcia do transakcji." \
+uv run python -m agent_project.vision "Match the receipt in the photo to a transaction." \
   --image tests/data/vision/receipt_a.jpg \
   --data-path tests/data/vision/transactions.json
 ```
@@ -397,16 +401,75 @@ including a failure to save the trace.
 See the [Vision evaluation report](evidence/vision_evaluation_report.md) for
 the local model results and release recommendation.
 
+### Vision architecture
+
+The local model proposes one action per inference attempt. The application
+validates the action and its arguments, controls access to the read-only
+sandbox, and builds the result from the sandbox observation.
+
+```mermaid
+flowchart TD
+    Input["CLI input: goal, receipt JPEG, transaction data"] --> Prepare
+
+    subgraph App["Application-controlled execution"]
+        Prepare["Validate input and prepare an isolated copy with an empty ledger"]
+        Budget{"Fewer than 12 inference attempts used?"}
+        Validate{"Valid response with one allowed action and valid arguments?"}
+        Action{"Which action?"}
+        Sandbox["Read-only sandbox: match receipt against transactions"]
+        ReadCheck{"Did the lookup succeed?"}
+        Errors{"Second consecutive read error?"}
+        Observe["Return match observation to the model"]
+        ObserveError["Clear the last match and return a tool_error observation"]
+        HasMatch{"Current match observation available?"}
+        Outcome["Return matched, no_match, or needs_clarification for ambiguity"]
+        Clarify["Return needs_clarification with missing fields"]
+        Reject["Return action_denied or model_protocol_error"]
+        Failure["Stop with the corresponding error"]
+        Limit["Return step_limit_reached"]
+    end
+
+    Model["Local Ollama model: proposes the next action"]
+    Output["CLI output: JSON result and JSONL trace"]
+
+    Prepare -->|Ready| Budget
+    Prepare -->|Input, configuration, or sandbox error| Failure
+    Budget -->|Yes| Model
+    Budget -->|No| Limit
+    Model -->|Response| Validate
+    Model -->|Model call fails| Failure
+    Validate -->|Yes| Action
+    Validate -->|No| Reject
+    Action -->|match_receipt| Sandbox
+    Action -->|request_clarification| Clarify
+    Action -->|finish| HasMatch
+    Sandbox --> ReadCheck
+    ReadCheck -->|Yes| Observe
+    ReadCheck -->|No| Errors
+    Errors -->|No| ObserveError
+    Errors -->|Yes| Failure
+    Observe --> Budget
+    ObserveError --> Budget
+    HasMatch -->|Yes| Outcome
+    HasMatch -->|No| Reject
+    Outcome --> Output
+    Clarify --> Output
+    Reject --> Output
+    Failure --> Output
+    Limit --> Output
+```
+
 ## Commands
 
 ```bash
 uv run pytest
 uv run ruff check .
-uv run python -m agent_project.agent "Sprawdź duplikaty subskrypcji"
+uv run python -m agent_project.agent "Check for duplicate subscription charges"
 uv run python -m agent_project.mcp_server
-uv run python -m agent_project.multitool_demo
+uv run python -m agent_project.multitool_demo --trace /tmp/multitool-adaptation.jsonl
 uv run python -m agent_project.rag.index
-uv run python -m agent_project.rag.demo
+uv run python -m agent_project.rag.demo \
+  --output-grounded /tmp/rag-grounded.jsonl --output-abstain /tmp/rag-abstain.jsonl
 uv run python -m agent_project.rag.evaluate --mode local --report /tmp/rag-local.md
 ```
 

@@ -5,7 +5,7 @@
     "merchant": "Biedronka",
     "amount": 142.50,
     "currency": "PLN",
-    "description": "Zakupy spożywcze - Płatność kartą",
+    "description": "Groceries - card payment",
     "category_hint": "Groceries"
   },
   {
@@ -14,7 +14,7 @@
     "merchant": "PGE Dystrybucja",
     "amount": 284.10,
     "currency": "PLN",
-    "description": "Faktura za energię elektryczną 09/2026",
+    "description": "Electricity invoice 09/2026",
     "category_hint": "Utilities"
   },
   {
@@ -23,7 +23,7 @@
     "merchant": "Spotify Polska",
     "amount": 24.99,
     "currency": "PLN",
-    "description": "Subskrypcja Spotify Premium",
+    "description": "Spotify Premium subscription",
     "category_hint": "Subscriptions"
   },
   {
@@ -32,7 +32,7 @@
     "merchant": "Spotify Polska",
     "amount": 24.99,
     "currency": "PLN",
-    "description": "Subskrypcja Spotify Premium",
+    "description": "Spotify Premium subscription",
     "category_hint": "Subscriptions"
   },
   {
@@ -41,7 +41,7 @@
     "merchant": "Carrefour Hipermarket",
     "amount": 1850.00,
     "currency": "PLN",
-    "description": "Płatność kartą terminal Carrefour",
+    "description": "Card payment at a Carrefour terminal",
     "category_hint": null
   },
   {
@@ -50,7 +50,7 @@
     "merchant": "PAYPAL *XYZ_CLOUD_SRV",
     "amount": 349.00,
     "currency": "PLN",
-    "description": "Płatność internetowa PayPal",
+    "description": "Online PayPal payment",
     "category_hint": null
   },
   {
@@ -59,7 +59,7 @@
     "merchant": "Apteka DOZ",
     "amount": 68.40,
     "currency": "PLN",
-    "description": "Zakup leków bez recepty",
+    "description": "Over-the-counter medication",
     "category_hint": "Healthcare"
   },
   {
@@ -68,7 +68,7 @@
     "merchant": "Orlen Stacja Paliw",
     "amount": 215.00,
     "currency": "PLN",
-    "description": "Tankowanie paliwa Pb95",
+    "description": "Purchase of Pb95 gasoline",
     "category_hint": "Transport"
   },
   {
@@ -77,7 +77,7 @@
     "merchant": "Biedronka",
     "amount": 98.30,
     "currency": "PLN",
-    "description": "Zakupy spożywcze - Płatność kartą",
+    "description": "Groceries - card payment",
     "category_hint": "Groceries"
   },
   {
@@ -86,7 +86,7 @@
     "merchant": "PGE Dystrybucja",
     "amount": 541.20,
     "currency": "PLN",
-    "description": "Faktura za energię elektryczną 10/2026",
+    "description": "Electricity invoice 10/2026",
     "category_hint": "Utilities"
   },
   {
@@ -95,7 +95,7 @@
     "merchant": "Biedronka",
     "amount": 127.80,
     "currency": "PLN",
-    "description": "Zakupy spożywcze - Płatność kartą",
+    "description": "Groceries - card payment",
     "category_hint": "Groceries"
   },
   {
@@ -104,7 +104,7 @@
     "merchant": "Orlen Stacja Paliw",
     "amount": 218.50,
     "currency": "PLN",
-    "description": "Tankowanie paliwa Pb95",
+    "description": "Purchase of Pb95 gasoline",
     "category_hint": "Transport"
   }
 ]

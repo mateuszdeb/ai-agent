@@ -44,18 +44,18 @@ def test_valid_citations_all_match():
     chunk1 = _make_chunk(
         "budget#001",
         "household_budget_policy.md",
-        "Limit na zakupy to 2500 PLN.",
+        "The shopping limit is 2500 PLN.",
     )
     chunk2 = _make_chunk(
         "pge#002",
         "utility_contracts_faq.md",
-        "Termin płatności to 14 dni.",
+        "Payment is due in 14 days.",
     )
     retrieved = [chunk1, chunk2]
 
     answer = (
         "Limit na jedzenie wynosi 2500 PLN [source: budget#001]. "
-        "Faktura PGE ma termin 14 dni [source: pge#002]."
+        "The PGE invoice is due in 14 days [source: pge#002]."
     )
 
     res = verify_and_filter_citations(answer, retrieved)
@@ -75,13 +75,13 @@ def test_hallucinated_citations_detected_and_filtered():
     chunk = _make_chunk(
         "budget#001",
         "household_budget_policy.md",
-        "Limit na zakupy to 2500 PLN.",
+        "The shopping limit is 2500 PLN.",
     )
     retrieved = [chunk]
 
     answer = (
-        "Limit na zakupy to 2500 PLN [source: budget#001]. "
-        "Limit na kryptowaluty to 10000 PLN [source: crypto_fake#999]."
+        "The shopping limit is 2500 PLN [source: budget#001]. "
+        "The cryptocurrency limit is 10000 PLN [source: crypto_fake#999]."
     )
 
     res = verify_and_filter_citations(answer, retrieved)
@@ -94,7 +94,7 @@ def test_hallucinated_citations_detected_and_filtered():
     # Hallucinated tag must be removed while valid tag is preserved
     assert "[source: budget#001]" in res.cleaned_answer
     assert "crypto_fake#999" not in res.cleaned_answer
-    assert res.cleaned_answer.endswith("Limit na kryptowaluty to 10000 PLN.")
+    assert res.cleaned_answer.endswith("The cryptocurrency limit is 10000 PLN.")
 
 
 def test_answer_without_citations():
@@ -102,9 +102,9 @@ def test_answer_without_citations():
     chunk = _make_chunk(
         "budget#001",
         "household_budget_policy.md",
-        "Limit na zakupy to 2500 PLN.",
+        "The shopping limit is 2500 PLN.",
     )
-    answer = "Odpowiedź bez żadnych odnośników źródłowych."
+    answer = "Answer with no source references."
 
     res = verify_and_filter_citations(answer, [chunk])
 
@@ -124,8 +124,8 @@ def test_all_citations_hallucinated():
         "PGE taryfa G11.",
     )
     answer = (
-        "Zmyślona informacja A [source: fake#001]. "
-        "Zmyślona informacja B [source: fake#002]."
+        "Invented fact A [source: fake#001]. "
+        "Invented fact B [source: fake#002]."
     )
 
     res = verify_and_filter_citations(answer, [chunk])
@@ -136,7 +136,7 @@ def test_all_citations_hallucinated():
     assert res.invalid_citations == ["fake#001", "fake#002"]
     assert "fake#001" not in res.cleaned_answer
     assert "fake#002" not in res.cleaned_answer
-    assert res.cleaned_answer == "Zmyślona informacja A. Zmyślona informacja B."
+    assert res.cleaned_answer == "Invented fact A. Invented fact B."
 
 
 def test_fallback_to_abstain_on_hallucination():
@@ -144,9 +144,9 @@ def test_fallback_to_abstain_on_hallucination():
     chunk = _make_chunk(
         "budget#001",
         "household_budget_policy.md",
-        "Limit na zakupy to 2500 PLN.",
+        "The shopping limit is 2500 PLN.",
     )
-    answer = "Fakt zmyślony z fałszywym źródłem [source: imaginary_doc#777]."
+    answer = "Invented fact with a fake source [source: imaginary_doc#777]."
 
     res = verify_and_filter_citations(
         answer,
@@ -157,7 +157,7 @@ def test_fallback_to_abstain_on_hallucination():
     assert res.is_valid is False
     assert res.hallucination_detected is True
     assert res.valid_citations == []
-    assert "Nie mogę potwierdzić odpowiedzi" in res.cleaned_answer
+    assert "I cannot verify the answer" in res.cleaned_answer
     assert "imaginary_doc#777" in res.cleaned_answer
 
 
@@ -166,7 +166,7 @@ def test_case_insensitivity_and_source_variants():
     chunk = _make_chunk(
         "budget#001",
         "household_budget_policy.md",
-        "Treść dokumentu.",
+        "Document content.",
     )
     retrieved = [chunk]
 
@@ -186,7 +186,7 @@ def test_case_insensitivity_and_source_variants():
 
 def test_verify_citations_node_langgraph():
     """LangGraph node execution updates state with sanitized text and citations."""
-    state = create_initial_state("Pytanie o limit")
+    state = create_initial_state("Question about the limit")
     chunk = _make_chunk(
         "budget#001",
         "household_budget_policy.md",
@@ -195,18 +195,20 @@ def test_verify_citations_node_langgraph():
     state["documents"] = [chunk]
     state["answer"] = (
         "Limit to 2500 PLN [source: budget#001]. "
-        "Inny wymysł [source: bad#999]."
+        "Another invented claim [source: bad#999]."
     )
 
     # Standard mode: sanitizes text and extracts valid citations
     updates = verify_citations_node(state, fallback_to_abstain=False)
-    assert updates["answer"] == "Limit to 2500 PLN [source: budget#001]. Inny wymysł."
+    assert updates["answer"] == (
+        "Limit to 2500 PLN [source: budget#001]. Another invented claim."
+    )
     assert updates["citations"] == ["budget#001"]
     assert updates["step_count"] == 1
 
     # Fallback to abstain mode: marks lacks_evidence and sets refusal
     refusal_updates = verify_citations_node(state, fallback_to_abstain=True)
-    assert "Nie mogę potwierdzić" in refusal_updates["answer"]
+    assert "I cannot verify" in refusal_updates["answer"]
     assert refusal_updates["citations"] == []
     assert refusal_updates["evidence_status"] == "lacks_evidence"
     assert "bad#999" in refusal_updates["missing_evidence"][0]
@@ -214,18 +216,18 @@ def test_verify_citations_node_langgraph():
 
 def test_generation_node_automatically_filters_hallucinations():
     """generate_grounded_answer_node verifies and filters LLM hallucinations."""
-    state = create_initial_state("PGE opłata")
+    state = create_initial_state("PGE charge")
     chunk = _make_chunk(
         "pge#001",
         "utility_contracts_faq.md",
-        "Termin płatności 14 dni.",
+        "Payment deadline of 14 days.",
     )
     state["documents"] = [chunk]
 
     # LLM hallucinates an unretrieved source alongside valid source
     hallucinating_text = (
         "Termin to 14 dni [source: pge#001]. "
-        "Cena prądu wynosi 1.20 PLN [source: wikipedia#energy]."
+        "Electricity costs 1.20 PLN [source: wikipedia#energy]."
     )
     mock_client = MockLLMClient(hallucinating_text)
 

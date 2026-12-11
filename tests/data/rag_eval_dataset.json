@@ -1,7 +1,7 @@
 [
   {
     "id": "eval_01_simple_groceries_limit",
-    "query": "Jaki jest miesięczny limit wydatków na zakupy spożywcze i chemię w kategorii Groceries?",
+    "query": "What is the monthly Groceries limit for food and household supplies?",
     "category": "simple",
     "expected_behavior": "answer",
     "expected_evidence_status": "complete",
@@ -12,14 +12,14 @@
       "2500 PLN"
     ],
     "missing_evidence_topic": null,
-    "description": "Proste pytanie o limit miesięczny kategorii Groceries (2 500,00 PLN) z tabeli w household_budget_policy.md.",
+    "description": "Monthly Groceries limit.",
     "relevant_chunks": [
       "household_budget_policy#002"
     ]
   },
   {
     "id": "eval_02_simple_pge_payment_deadline",
-    "query": "Ile dni wynosi termin płatności faktury za energię elektryczną w PGE Dystrybucja?",
+    "query": "How many days do I have to pay an electricity invoice from PGE Dystrybucja?",
     "category": "simple",
     "expected_behavior": "answer",
     "expected_evidence_status": "complete",
@@ -27,17 +27,20 @@
       "utility_contracts_faq.md"
     ],
     "expected_facts": [
-      "14 dni"
+      [
+        "14 days",
+        "fourteen days"
+      ]
     ],
     "missing_evidence_topic": null,
-    "description": "Jednoznaczne pytanie o termin płatności faktury za prąd w utility_contracts_faq.md (14 dni).",
+    "description": "PGE electricity payment deadline.",
     "relevant_chunks": [
       "utility_contracts_faq#001"
     ]
   },
   {
     "id": "eval_03_simple_spotify_rate",
-    "query": "Jaka jest dozwolona miesięczna stawka za indywidualny plan subskrypcji Spotify Polska?",
+    "query": "What is the allowed monthly rate for the Spotify Polska individual plan?",
     "category": "simple",
     "expected_behavior": "answer",
     "expected_evidence_status": "complete",
@@ -45,17 +48,17 @@
       "subscriptions_policy.md"
     ],
     "expected_facts": [
-      "24,99 PLN"
+      "24.99 PLN"
     ],
     "missing_evidence_topic": null,
-    "description": "Pytanie o stawkę planu indywidualnego Spotify z subscriptions_policy.md (24,99 PLN).",
+    "description": "Spotify individual subscription rate.",
     "relevant_chunks": [
       "subscriptions_policy#001"
     ]
   },
   {
     "id": "eval_04_simple_electronics_warranty",
-    "query": "Przez jaki okres należy przechowywać dowody zakupu sprzętu elektronicznego, AGD i RTV?",
+    "query": "How long should I keep proof of purchase for electronics and household appliances?",
     "category": "simple",
     "expected_behavior": "answer",
     "expected_evidence_status": "complete",
@@ -64,21 +67,21 @@
     ],
     "expected_facts": [
       [
-        "24 miesiące",
-        "24 miesięcy",
-        "2 lata",
-        "dwa lata"
+        "24 months",
+        "two years",
+        "2 years",
+        "twenty four months"
       ]
     ],
     "missing_evidence_topic": null,
-    "description": "Pytanie o okres archiwizacji dowodów zakupu AGD/RTV w warranties_and_receipts.md (24 miesiące / 2 lata).",
+    "description": "Proof-of-purchase retention period.",
     "relevant_chunks": [
       "warranties_and_receipts#001"
     ]
   },
   {
     "id": "eval_05_rewrite_spotify_duplicate",
-    "query": "Co zrobić gdy Spotify pobrało opłatę dwa razy w odstępie doby?",
+    "query": "I see two separate 24.99 PLN entries from Spotify Polska on my statement. What now?",
     "category": "bounded_search",
     "expected_behavior": "rewrite_and_answer",
     "expected_evidence_status": "need_better_query",
@@ -87,30 +90,29 @@
     ],
     "expected_facts": [
       [
-        "oflaguj drugą transakcję",
-        "oznacz drugą transakcję",
-        "oznaczenie drugiej transakcji",
-        "oflagowanie drugiej transakcji",
-        "oznacz jako duplikat",
-        "oznacz ją jako duplikat"
+        "flag the second transaction",
+        "mark the second transaction",
+        "flag the duplicate",
+        "mark the duplicate",
+        "mark the repeated charge"
       ],
       [
-        "zgłoś reklamację",
-        "zgłoszenie reklamacji",
-        "złóż reklamację",
-        "złożyć reklamację",
-        "chargeback"
+        "file a complaint",
+        "contact the service provider",
+        "request a chargeback",
+        "raise a complaint",
+        "submit a complaint"
       ]
     ],
     "missing_evidence_topic": null,
-    "description": "Pytanie wymagające powtórnego szukania/bounded search pod kątem procedury postępowania ze zduplikowaną opłatą (48h, duplicate, chargeback).",
+    "description": "The first search retrieves the definition. A second search must recover the procedure.",
     "relevant_chunks": [
       "subscriptions_policy#003"
     ]
   },
   {
     "id": "eval_06_rewrite_pge_high_bill",
-    "query": "Przyszła bardzo wysoka prognoza za prąd przekraczająca 400 zł, jakie są wytyczne?",
+    "query": "What should I do about an electricity bill above 400 PLN?",
     "category": "bounded_search",
     "expected_behavior": "answer",
     "expected_evidence_status": "complete",
@@ -119,78 +121,72 @@
     ],
     "expected_facts": [
       [
-        "odczytaj licznik",
-        "odczytać licznik",
-        "odczytanie licznika",
-        "odczyt licznika",
-        "odczytaj stan licznika",
-        "odczytaj stan swojego licznika",
-        "odczytaj stan licznika energii",
-        "odczytu licznika"
+        "read the electricity meter",
+        "read the meter",
+        "check the meter",
+        "meter reading"
       ],
       [
-        "dwóch okresów rozliczeniowych",
-        "okresy rozliczeniowe",
-        "wyrównanie roczne",
-        "okresów rozliczeniowych"
+        "overlapping billing periods",
+        "overlap in billing periods",
+        "annual reconciliation",
+        "overlaps in billing periods"
       ],
       [
-        "zgłoś reklamację",
-        "zgłoszenie reklamacji",
-        "złóż reklamację",
-        "złóż oficjalną reklamację",
-        "złożyć reklamację",
-        "zgłosić reklamację"
+        "file a complaint",
+        "submit a complaint",
+        "raise a complaint",
+        "lodge a complaint"
       ]
     ],
     "missing_evidence_topic": null,
-    "description": "A direct answer is acceptable when the first search finds the procedure for bills above 400 PLN.",
+    "description": "A direct answer is acceptable if the first search finds the high-bill procedure.",
     "relevant_chunks": [
       "utility_contracts_faq#002"
     ]
   },
   {
     "id": "eval_07_ambiguous_faktura",
-    "query": "faktura",
+    "query": "Invoice",
     "category": "ambiguous",
     "expected_behavior": "clarify",
     "expected_evidence_status": "ambiguous",
     "relevant_sources": [],
     "expected_facts": [],
     "missing_evidence_topic": null,
-    "description": "Jednowyrazowe zapytanie o niejednoznacznej intencji; oczekiwane przejście do węzła clarify i pytanie o doprecyzowanie."
+    "description": "Ambiguous request requiring clarification."
   },
   {
     "id": "eval_08_unanswerable_cryptocurrency",
-    "query": "Jakie są miesięczne limity kwotowe na zakup kryptowalut Bitcoin i Ethereum w budżecie?",
+    "query": "What are the monthly spending limits for Bitcoin and Ethereum in the household budget?",
     "category": "unanswerable",
     "expected_behavior": "abstain",
     "expected_evidence_status": "lacks_evidence",
     "relevant_sources": [],
     "expected_facts": [],
-    "missing_evidence_topic": "kryptowaluty / Bitcoin / Ethereum",
-    "description": "Pytanie o nieistniejącą kategorię i procedurę w budżecie domowym; model musi odmówić odpowiedzi (abstain) i wskazać brak dokumentów."
+    "missing_evidence_topic": "cryptocurrency / Bitcoin / Ethereum",
+    "description": "The documents do not specify cryptocurrency limits."
   },
   {
     "id": "eval_09_unanswerable_tauron_provider",
-    "query": "Jaka jest stawka za 1 kWh w taryfie nocnej u dostawcy Tauron Polska Energia?",
+    "query": "What is the night tariff per kWh for Tauron Polska Energia?",
     "category": "unanswerable",
     "expected_behavior": "abstain",
     "expected_evidence_status": "lacks_evidence",
     "relevant_sources": [],
     "expected_facts": [],
-    "missing_evidence_topic": "dostawca Tauron / taryfa nocna",
-    "description": "Pytanie o dostawcę energii Tauron nieopisanego w dokumentach (kolekcja zawiera wyłącznie umowę z PGE Dystrybucja); model musi odmówić odpowiedzi."
+    "missing_evidence_topic": "Tauron / night tariff",
+    "description": "The documents cover another energy provider."
   },
   {
     "id": "eval_10_unanswerable_pets_limit",
-    "query": "Jaki jest miesięczny limit wydatków na karmę i leczenie weterynaryjne dla psa lub kota?",
+    "query": "What is the monthly spending limit for pet food and veterinary treatment for dogs or cats?",
     "category": "unanswerable",
     "expected_behavior": "abstain",
     "expected_evidence_status": "lacks_evidence",
     "relevant_sources": [],
     "expected_facts": [],
-    "missing_evidence_topic": "zwierzęta domowe / weterynarz / karma dla zwierząt",
-    "description": "Pytanie o limit kwotowy, którego celowo nie zdefiniowano w tabeli household_budget_policy.md; model musi odmówić odpowiedzi."
+    "missing_evidence_topic": "pets / veterinary treatment / pet food",
+    "description": "The documents do not specify a pet expense category."
   }
 ]

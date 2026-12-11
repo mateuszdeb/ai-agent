@@ -42,7 +42,7 @@ def test_embed_empty_texts():
 def test_embed_single_query():
     """Embedding a query produces a valid 384-dimensional vector."""
     engine = LocalEmbeddingEngine()
-    vector = engine.embed_query("Miesięczny limit na zakupy spożywcze")
+    vector = engine.embed_query("Monthly grocery spending limit")
     assert isinstance(vector, list)
     assert len(vector) == DEFAULT_EMBEDDING_DIM
     assert all(isinstance(x, float) for x in vector)
@@ -58,7 +58,7 @@ def test_embed_chunks_pairing():
         chunk_id="test#001",
         source="test.md",
         section="Limits",
-        text="Limit wydatków na zakupy spożywcze wynosi 2500 PLN.",
+        text="The grocery spending limit is 2500 PLN.",
         chunk_index=0,
         token_count=10,
     )
@@ -66,7 +66,7 @@ def test_embed_chunks_pairing():
         chunk_id="test#002",
         source="test.md",
         section="Utilities",
-        text="Faktury za prąd od PGE wystawiane są co miesiąc.",
+        text="PGE issues electricity invoices every month.",
         chunk_index=1,
         token_count=10,
     )
@@ -82,13 +82,13 @@ def test_embed_chunks_pairing():
 def test_semantic_similarity_ranking():
     """Semantically related texts produce higher similarity than unrelated texts."""
     engine = LocalEmbeddingEngine()
-    query_vec = engine.embed_query("Zduplikowana opłata za subskrypcję Spotify")
+    query_vec = engine.embed_query("Duplicate Spotify subscription charge")
 
     spotify_vec = engine.embed_query(
-        "Zasady postępowania w przypadku podwójnego obciążenia za Spotify"
+        "Steps for handling a duplicate Spotify charge"
     )
     power_vec = engine.embed_query(
-        "Faktura za energię elektryczną i taryfy dostawcy prądu PGE"
+        "Electricity bills and tariffs from PGE"
     )
 
     sim_spotify = cosine_similarity(query_vec, spotify_vec)

@@ -35,24 +35,24 @@ def test_grade_complete_evidence():
     chunk = DocumentChunk(
         chunk_id="budget#001",
         source="household_budget_policy.md",
-        section="Miesięczne limity kwotowe wg kategorii",
-        text="Limit na Groceries (artykuły spożywcze) wynosi 2500 PLN.",
+        section="Monthly spending limits by category",
+        text="The monthly spending limit for Groceries is 2500 PLN.",
         chunk_index=0,
         token_count=10,
     )
     result = evaluate_evidence(
-        query="Jaki jest miesięczny limit na artykuły spożywcze Groceries?",
+        query="What is the monthly spending limit for Groceries?",
         documents=[chunk],
     )
     assert isinstance(result, EvidenceGradeResult)
     assert result.status == "complete"
-    assert "wystarczające" in result.reason.lower()
+    assert "enough evidence" in result.reason.lower()
 
 
 def test_grade_ambiguous_query():
     """Ambiguous query returns 'ambiguous' status with clarification question."""
     result = evaluate_evidence(
-        query="faktura",
+        query="invoice",
         documents=[],
     )
     assert result.status == "ambiguous"
@@ -65,19 +65,19 @@ def test_grade_lacks_evidence_unanswerable_topic():
     chunk = DocumentChunk(
         chunk_id="budget#001",
         source="household_budget_policy.md",
-        section="Budżet",
-        text="Zasady budżetu domowego.",
+        section="Budget",
+        text="Household budget rules.",
         chunk_index=0,
         token_count=5,
     )
     result = evaluate_evidence(
-        query="Jak rozliczyć zyski z kryptowalut i bitcoina w budżecie?",
+        query="How should I record Bitcoin profits in the household budget?",
         documents=[chunk],
     )
     assert result.status == "lacks_evidence"
     assert result.missing_evidence is not None
     assert len(result.missing_evidence) >= 1
-    assert any("kryptowalut" in item.lower() for item in result.missing_evidence)
+    assert any("bitcoin" in item.lower() for item in result.missing_evidence)
 
 
 def test_grade_need_better_query_on_partial_match():
@@ -86,12 +86,12 @@ def test_grade_need_better_query_on_partial_match():
         chunk_id="spotify#001",
         source="subscriptions_policy.md",
         section="Streaming",
-        text="Plan Spotify Polska kosztuje 24.99 PLN miesięcznie.",
+        text="The Spotify Polska plan costs 24.99 PLN per month.",
         chunk_index=0,
         token_count=8,
     )
     result = evaluate_evidence(
-        query="Procedura reklamacji i zwrotu opłaty za duplikat Spotify",
+        query="How do I request a refund for a duplicate Spotify charge?",
         documents=[chunk],
         retry_count=0,
     )
@@ -101,7 +101,7 @@ def test_grade_need_better_query_on_partial_match():
 
 def test_grade_evidence_node_updates_state():
     """grade_evidence_node updates RAGState with evaluated status."""
-    state = create_initial_state("faktura")
+    state = create_initial_state("invoice")
     updated = grade_evidence_node(state)
 
     assert updated["evidence_status"] == "ambiguous"
@@ -113,7 +113,7 @@ def test_rewrite_query_node_increments_retry_and_expands_query():
     """rewrite_query_node expands query and increments retry_count."""
     state = create_initial_state("Spotify")
     state["retry_count"] = 0
-    state["missing_evidence"] = ["duplikat"]
+    state["missing_evidence"] = ["duplicate charge"]
 
     updated = rewrite_query_node(state)
     assert updated["retry_count"] == 1
@@ -125,7 +125,7 @@ def test_rewrite_query_node_increments_retry_and_expands_query():
 def test_evaluate_evidence_with_llm_client():
     """ModelClient structured JSON output is parsed into EvidenceGradeResult."""
     mock_json = (
-        '{"status": "complete", "reason": "Dokumenty zawierają pełne dane.", '
+        '{"status": "complete", "reason": "The documents provide complete evidence.", '
         '"missing_evidence": null, "clarification_question": null}'
     )
     client = MockGradingClient(mock_json)
@@ -137,16 +137,16 @@ def test_evaluate_evidence_with_llm_client():
         chunk_index=0,
         token_count=1,
     )
-    result = evaluate_evidence("Dowolne zapytanie", [chunk], client=client)
+    result = evaluate_evidence("Any question", [chunk], client=client)
     assert result.status == "complete"
-    assert result.reason == "Dokumenty zawierają pełne dane."
+    assert result.reason == "The documents provide complete evidence."
 
 
 def test_evaluate_evidence_llm_fallback_on_invalid_json():
     """Invalid LLM response falls back gracefully to deterministic grading."""
     client = MockGradingClient("I am not returning JSON.")
     result = evaluate_evidence(
-        "Kupowanie bitcoinów i kryptowalut",
+        "Buying Bitcoin and other cryptocurrencies",
         [],
         client=client,
     )
@@ -157,8 +157,8 @@ def test_evaluate_evidence_llm_fallback_on_invalid_json():
 @pytest.mark.parametrize(
     ("query", "search_terms"),
     [
-        ("Widzę dwie identyczne opłaty Spotify. Jak zgłosić?", "duplikatem reklamacja"),
-        ("Rachunek PGE jest na 460 zł. Co sprawdzić?", "odczyt licznika reklamacja"),
+        ("Two identical Spotify charges. How do I report them?", "procedure complaint"),
+        ("My PGE bill is 460 PLN. What should I check?", "meter reading complaint"),
     ],
 )
 def test_billing_question_gets_one_retry_with_document_vocabulary(

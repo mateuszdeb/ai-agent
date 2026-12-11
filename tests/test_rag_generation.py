@@ -31,9 +31,9 @@ class MockGenerationClient:
 def test_extract_citations_from_text():
     """Verify regex citation extraction, deduplication, and order preservation."""
     text = (
-        "Limit na zakupy to 2500 PLN [source: budget#001]. "
-        "Faktura PGE wynosi 284.10 PLN [source: pge#002]. "
-        "Ponowne powołanie na limit [SOURCE: budget#001]."
+        "The shopping limit is 2500 PLN [source: budget#001]. "
+        "The PGE bill is 284.10 PLN [source: pge#002]. "
+        "Another reference to the limit [SOURCE: budget#001]."
     )
     citations = extract_citations_from_text(text)
     assert citations == ["budget#001", "pge#002"]
@@ -41,7 +41,7 @@ def test_extract_citations_from_text():
 
 def test_extract_citations_empty():
     """Text without source tags returns empty list."""
-    assert extract_citations_from_text("Odpowiedź bez żadnych cytowań.") == []
+    assert extract_citations_from_text("Answer without citations.") == []
     assert extract_citations_from_text("") == []
 
 
@@ -51,8 +51,8 @@ def test_generate_grounded_answer_deterministic():
     chunk = DocumentChunk(
         chunk_id="budget#001",
         source="household_budget_policy.md",
-        section="Miesięczne limity kwotowe wg kategorii",
-        text="Limit na Groceries wynosi 2500 PLN miesięcznie.",
+        section="Monthly spending limits by category",
+        text="The Groceries limit is 2500 PLN per month.",
         chunk_index=0,
         token_count=8,
     )
@@ -67,19 +67,19 @@ def test_generate_grounded_answer_deterministic():
 
 def test_generate_grounded_answer_with_mock_client():
     """Grounded answer node extracts citations from LLM-generated response."""
-    state = create_initial_state("Termin płatności PGE")
+    state = create_initial_state("PGE payment deadline")
     chunk = DocumentChunk(
         chunk_id="pge#001",
         source="utility_contracts_faq.md",
-        section="Termin płatności",
-        text="Termin płatności faktury PGE wynosi 14 dni.",
+        section="Payment deadline",
+        text="The PGE invoice is due in 14 days.",
         chunk_index=0,
         token_count=8,
     )
     state["documents"] = [chunk]
 
     llm_reply = (
-        "Zgodnie z umową termin płatności wynosi 14 dni [source: pge#001]."
+        "Under the agreement, payment is due in 14 days [source: pge#001]."
     )
     client = MockGenerationClient(llm_reply)
 
@@ -91,21 +91,21 @@ def test_generate_grounded_answer_with_mock_client():
 
 def test_abstain_node_names_missing_evidence():
     """Abstain node generates refusal and names missing evidence."""
-    state = create_initial_state("Jak rozliczyć zyski z Bitcoina?")
-    state["missing_evidence"] = ["Brak polityk dotyczących kryptowalut"]
+    state = create_initial_state("How do I account for Bitcoin profits?")
+    state["missing_evidence"] = ["No policy covers cryptocurrency"]
 
     updated = abstain_node(state)
     assert updated["answer"] is not None
-    assert "Nie mogę odpowiedzieć" in updated["answer"]
-    assert "kryptowalut" in updated["answer"].lower()
+    assert "I cannot answer" in updated["answer"]
+    assert "cryptocurrency" in updated["answer"].lower()
     assert updated["citations"] == []
     assert updated["step_count"] == 1
 
 
 def test_abstain_node_with_client():
     """Abstain node respects client generated refusal."""
-    state = create_initial_state("Pytanie o fotowoltaikę")
-    state["missing_evidence"] = ["brak dokumentów o panelach"]
+    state = create_initial_state("Question about solar panels")
+    state["missing_evidence"] = ["no records about solar panels"]
 
     client = MockGenerationClient("Odmowa: baza nie posiada informacji o fotowoltaice.")
     updated = abstain_node(state, client=client)
@@ -115,11 +115,11 @@ def test_abstain_node_with_client():
 
 def test_clarify_node():
     """Clarify node returns clarification question and empty citations."""
-    state = create_initial_state("faktura")
-    state["clarification_question"] = "O jaką fakturę pytasz?"
+    state = create_initial_state("invoice")
+    state["clarification_question"] = "Which invoice are you asking about?"
 
     updated = clarify_node(state)
-    assert updated["answer"] == "O jaką fakturę pytasz?"
-    assert updated["clarification_question"] == "O jaką fakturę pytasz?"
+    assert updated["answer"] == "Which invoice are you asking about?"
+    assert updated["clarification_question"] == "Which invoice are you asking about?"
     assert updated["citations"] == []
     assert updated["step_count"] == 1

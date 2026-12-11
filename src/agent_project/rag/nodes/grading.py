@@ -13,18 +13,18 @@ from agent_project.rag.chunking import DocumentChunk
 from agent_project.rag.state import EvidenceStatus, RAGState
 
 _UNANSWERABLE_PATTERNS = [
-    re.compile(r"\b(kryptowalut\w*|bitcoin\w*|eth\w*|giełd\w*)\b", re.IGNORECASE),
-    re.compile(r"\b(fotowoltaik\w*|panele|inwerter|net-billing)\b", re.IGNORECASE),
-    re.compile(r"\b(pies|psa|kot|kota|weterynarz\w*|zwierz\w*)\b", re.IGNORECASE),
+    re.compile(r"\b(cryptocurrenc\w*|crypto|bitcoin\w*|ethereum\w*)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(solar panels?|photovoltaic\w*|inverters?|net-billing)\b", re.IGNORECASE
+    ),
+    re.compile(r"\b(dogs?|cats?|pets?|veterinar\w*)\b", re.IGNORECASE),
+    re.compile(r"\btauron\b", re.IGNORECASE),
 ]
 
-_AMBIGUOUS_PATTERNS = [
-    re.compile(
-        r"^(faktura|limit|rachunek|opłata|duplikat|zwrot|koszt)\b",
-        re.IGNORECASE,
-    ),
-    re.compile(r"\b(ile|jaki|coś|który|gdzie)\??$", re.IGNORECASE),
-]
+_AMBIGUOUS_QUERY = re.compile(
+    r"^(invoice|bill|limit|charge|duplicate|refund|cost|amount)\b",
+    re.IGNORECASE,
+)
 
 
 class EvidenceGradeResult(BaseModel):
@@ -60,42 +60,41 @@ def _heuristic_grade(
     # 1. Check for intentional unanswerable topics
     for pattern in _UNANSWERABLE_PATTERNS:
         match = pattern.search(clean_query)
-        if match:
+        if match and not any(
+            match.group(0).casefold() in doc.text.casefold() for doc in documents
+        ):
             matched_term = match.group(0)
             return EvidenceGradeResult(
                 status="lacks_evidence",
                 reason=f"Topic '{matched_term}' is absent from knowledge base.",
                 missing_evidence=[
-                    f"Brak polityk i dokumentów w bazie dotyczących: '{matched_term}'."
+                    f"No policy documents cover '{matched_term}'."
                 ],
             )
 
-    # 2. Check for ambiguity (very short or ungrounded question)
-    if len(clean_query.split()) <= 2:
-        for pattern in _AMBIGUOUS_PATTERNS:
-            if pattern.search(clean_query):
-                return EvidenceGradeResult(
-                    status="ambiguous",
-                    reason="Zapytanie jest zbyt ogólne lub wieloznaczne.",
-                    clarification_question=(
-                        f"O jaką kategorię pytasz w kontekście: '{clean_query}'? "
-                        "(np. PGE, Spotify, Carrefour, Biedronka)"
-                    ),
-                )
+    # Short requests may omit the provider, category, or document.
+    if len(clean_query.split()) <= 2 and _AMBIGUOUS_QUERY.search(clean_query):
+        return EvidenceGradeResult(
+            status="ambiguous",
+            reason="The question is too broad to select the relevant evidence.",
+            clarification_question=(
+                f"Which provider, category, or amount do you mean by '{clean_query}'?"
+            ),
+        )
 
     # 3. Check document presence
     if not documents:
         return EvidenceGradeResult(
             status="lacks_evidence",
-            reason="Nie znaleziono żadnych pasujących dokumentów w bazie.",
-            missing_evidence=[f"Brak danych dla zapytania: '{clean_query}'"],
+            reason="No matching documents were retrieved.",
+            missing_evidence=[f"Missing evidence for: '{clean_query}'"],
         )
 
     # 4. Check keyword match quality
     query_words = {
         w.lower()
         for w in re.findall(r"\w{3,}", clean_query)
-        if w.lower() not in {"ile", "jaki", "jest", "dla", "oraz", "przez", "moze"}
+        if w.lower() not in {"the", "and", "what", "which", "how", "for", "does", "can"}
     }
     all_doc_text = " ".join(doc.text.lower() for doc in documents)
 
@@ -107,20 +106,20 @@ def _heuristic_grade(
         missing_terms = sorted(query_words - matched_words)
         return EvidenceGradeResult(
             status="need_better_query",
-            reason="Pobrane dokumenty zawierają tylko częściowe informacje.",
-            missing_evidence=[f"Brakujące terminy: {', '.join(missing_terms)}"],
+            reason="The retrieved documents contain partial information.",
+            missing_evidence=[f"Missing terms: {', '.join(missing_terms)}"],
         )
 
     if match_ratio < 0.3:
         return EvidenceGradeResult(
             status="lacks_evidence",
-            reason="Pobrane dokumenty nie zawierają odpowiedzi na to zapytanie.",
-            missing_evidence=[f"Brak faktów w kolekcji dla zapytania: '{clean_query}'"],
+            reason="The retrieved documents do not answer the question.",
+            missing_evidence=[f"Missing evidence for: '{clean_query}'"],
         )
 
     return EvidenceGradeResult(
         status="complete",
-        reason="Pobrane fragmenty zawierają wystarczające dowody do odpowiedzi.",
+        reason="The retrieved excerpts provide enough evidence to answer.",
     )
 
 
@@ -140,27 +139,25 @@ def evaluate_evidence(
         for doc in documents
     )
     prompt = (
-        "Oceń, czy treść fragmentów pozwala odpowiedzieć na pytanie. "
-        "Uwzględnij synonimy, odmianę słów i równoważne zapisy kwot. "
-        "Odróżnij procedurę od samej definicji, gdy użytkownik pyta, co zrobić.\n"
-        f"Zapytanie: {query}\n"
-        f"Liczba wcześniejszych ponowień: {retry_count}\n"
-        f"Fragmenty:\n{context_str}\n\n"
-        "Wybierz DOKŁADNIE JEDEN status z czterech:\n"
-        "1. 'complete': dowody są kompletne i wystarczą do odpowiedzi.\n"
-        "2. 'need_better_query': znaleziono temat, ale brakuje faktu lub kroku. "
-        "W missing_evidence nazwij konkretną brakującą informację.\n"
-        "3. 'ambiguous': zapytanie jest wieloznaczne lub zbyt ogólne.\n"
-        "4. 'lacks_evidence': brak podstaw do odpowiedzi po wykorzystaniu ponowienia "
-        "lub fragmenty dotyczą innego podmiotu lub tematu.\n\n"
-        "Zwróć WYŁĄCZNIE poprawny JSON z polami:\n"
-        "{\n"
-        '  "status": "complete"|"need_better_query"|"ambiguous"|"lacks_evidence",\n'
-        '  "reason": "krótkie uzasadnienie",\n'
-        '  "missing_evidence": ["brak 1"] | null,\n'
-        '  "clarification_question": "pytanie do użytkownika" | null\n'
-        "}"
+        "Assess whether these excerpts answer the question. Consider synonyms and "
+        "equivalent amounts. A definition alone cannot answer a request for a "
+        "procedure. Use only the retrieved evidence.\n"
+        f"Question: {query}\n"
+        f"Previous retries: {retry_count}\n"
+        f"Excerpts:\n{context_str}\n\n"
+        "Select exactly one status.\n"
+        "1. 'complete': the excerpts support the full answer.\n"
+        "2. 'need_better_query': the topic is present but an essential fact or step "
+        "is missing. Name it in missing_evidence.\n"
+        "3. 'ambiguous': the question is too broad or has multiple interpretations.\n"
+        "4. 'lacks_evidence': the available excerpts concern another entity or topic, "
+        "or the necessary evidence is still missing after the retry.\n\n"
+        "Return only a JSON object with status, reason, missing_evidence and "
+        "clarification_question. Write the reason, missing facts, and any "
+        "clarification question in English. Use a list of strings or null for "
+        "missing_evidence and a string or null for clarification_question."
     )
+
 
     try:
         response = client.complete(
@@ -186,19 +183,18 @@ def _domain_search_query(query: str) -> str | None:
     """Translate common billing descriptions into terms used in the documents."""
     lowered = query.casefold()
     duplicate_terms = (
-        "duplikat", "dwa razy", "podwój", "dwie identycz", "dwóch identycz"
+        "duplicate", "twice", "double", "two identical", "two separate",
+        "another charge",
     )
     if "spotify" in lowered and any(term in lowered for term in duplicate_terms):
-        return "Spotify procedura postępowania z duplikatem reklamacja"
-    bill_check_terms = ("wysok", "400", "anomali", "sprawdzi", "przekr")
+        return "Spotify duplicate charge procedure complaint chargeback"
     if (
-        any(term in lowered for term in ("pge", "prąd", "prądu"))
-        and any(term in lowered for term in ("rachun", "faktur", "prognoz"))
-        and any(term in lowered for term in bill_check_terms)
+        any(term in lowered for term in ("pge", "electricity", "energy"))
+        and any(term in lowered for term in ("bill", "invoice", "estimate"))
+        and any(term in lowered for term in ("high", "400", "above", "exceed", "check"))
     ):
-        return (
-            "PGE procedura alarmowa wysoki rachunek za prąd odczyt licznika reklamacja"
-        )
+        return "PGE high electricity bill procedure meter reading complaint"
+
     return None
 
 
@@ -253,12 +249,12 @@ def rewrite_query_node(
     rewrite_source = "domain_rule" if rewritten is not None else "heuristic"
     if rewritten is None and client is not None:
         prompt = (
-            f"Oryginalne zapytanie: {current_query}\n"
-            f"Zidentyfikowane braki: {missing}\n"
-            "Sformułuj jedno krótkie zapytanie do wyszukiwarki dokumentów. "
-            "Zachowaj nazwę dostawcy i warunki z oryginalnego pytania. "
-            "Użyj słów opisujących brakujący fakt lub procedurę. "
-            "Odpowiedz wyłącznie nowym zapytaniem, bez komentarzy."
+            f"Original question: {current_query}\n"
+            f"Missing information: {missing}\n"
+            "Write one short query for the document search. "
+            "Keep the provider and conditions from the original question. "
+            "Use terms that identify the missing fact or procedure. "
+            "Return only the new query in English."
         )
         try:
             resp = client.complete(
@@ -269,16 +265,16 @@ def rewrite_query_node(
                 rewritten = text
                 rewrite_source = "model"
             else:
-                rewritten = f"{current_query} szczegóły i regulacje"
+                rewritten = f"{current_query} policy and procedure"
                 rewrite_source = "fallback"
         except Exception:
-            rewritten = f"{current_query} szczegóły i regulacje"
+            rewritten = f"{current_query} policy and procedure"
             rewrite_source = "fallback"
     if rewritten is None:
         # Deterministic query expansion
         low_q = current_query.lower()
-        if "limit" in low_q and "kategori" not in low_q:
-            rewritten = f"{current_query} kategorie kwoty"
+        if "limit" in low_q and "category" not in low_q:
+            rewritten = f"{current_query} category amount"
         else:
             missing_phrase = " ".join(missing) if missing else ""
             rewritten = f"{current_query} {missing_phrase}".strip()
