@@ -11,12 +11,14 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+from agent_project.llm import MockClient
 from agent_project.rag.chunking import DocumentChunk
 from agent_project.rag.demo import (
     DEFAULT_ABSTAIN_QUERY,
     DEFAULT_GROUNDED_QUERY,
     DemoCaseResult,
     main,
+    retry_demo_passed,
     run_demo_case,
     run_rag_demo,
 )
@@ -192,3 +194,36 @@ def test_demo_main_cli_entrypoint(tmp_path: Path, capsys: Any) -> None:
     assert "DEMONSTRATION COMPLETED SUCCESSFULLY" in captured.out
     assert grounded_trace.exists()
     assert abstain_trace.exists()
+
+
+def test_retry_demo_traces_model_assessment_and_domain_rewrite(tmp_path: Path) -> None:
+    first = _make_chunk("subscriptions_policy#002", "A duplicate charge definition.")
+    procedure = _make_chunk("subscriptions_policy#003", "Dispute the duplicate charge.")
+    store = StubVectorStore({
+        "procedura": [SearchResult(chunk=procedure, score=0.93)],
+        "spotify": [SearchResult(chunk=first, score=0.91)],
+    })
+    client = MockClient([
+        {
+            "text": '{"status":"need_better_query","reason":"Only a definition",'
+                    '"missing_evidence":["Complaint procedure"]}',
+        },
+        {"text": '{"status":"complete","reason":"Procedure found"}'},
+        {"text": "Dispute the charge. [source: subscriptions_policy#003]"},
+    ])
+    trace = tmp_path / "retry.jsonl"
+    result = run_demo_case(
+        case_name="test_retry",
+        query="Spotify pobrało opłatę dwa razy. Co zrobić?",
+        trace_path=trace,
+        vector_store=store,
+        client=client,
+    )
+    events = [json.loads(line)["payload"] for line in trace.read_text().splitlines()]
+    assert retry_demo_passed(result)
+    assert events[0]["model"] == "mock"
+    assert events[2]["updates"]["evidence_assessment"]["source"] == "model"
+    assert events[3]["updates"]["rewrite_source"] == "domain_rule"
+    assert not retry_demo_passed(
+        result.model_copy(update={"first_evidence_assessment": {"source": "fallback"}})
+    )

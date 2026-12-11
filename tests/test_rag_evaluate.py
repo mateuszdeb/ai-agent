@@ -165,6 +165,7 @@ def test_evaluate_single_query_correct_behavior() -> None:
     assert result.actual_behavior == "answer"
     assert result.fact_coverage == pytest.approx(1.0)
     assert result.grounded_answer is False
+    assert not result.passed
 
 
 @pytest.mark.parametrize(
@@ -201,7 +202,64 @@ def test_abstention_on_answerable_query_does_not_count_as_success() -> None:
     result = evaluate_single_query(item, state)
     assert not result.behavior_correct
     assert not result.grounded_answer
+    assert not result.passed
     assert result.fact_coverage == 0.0
+
+
+@pytest.mark.parametrize(
+    ("retry_count", "queries", "answer", "rejected", "passes"),
+    [
+        (0, ["initial"], "500 PLN [source: c001].", [], False),
+        (1, ["initial"], "500 PLN [source: c001].", [], False),
+        (1, ["initial", "initial"], "500 PLN [source: c001].", [], False),
+        (1, ["initial", "revised"], "500 PLN [source: c001].", [], True),
+        (1, ["initial", "revised"], "400 PLN [source: c001].", [], False),
+        (1, ["initial", "revised"], "500 PLN.", [], False),
+        (1, ["initial", "revised"], "500 PLN [source: c001].", ["fake"], False),
+        (1, ["initial", "revised"], "500 PLN [source: fake].", [], False),
+    ],
+)
+def test_retry_verdict_checks_history_facts_and_citations(
+    retry_count, queries, answer, rejected, passes
+) -> None:
+    item = _make_eval_item(
+        category="bounded_search",
+        expected_behavior="rewrite_and_answer",
+        expected_facts=["500 PLN"],
+    )
+    state = _make_state(
+        documents=[_make_chunk("c001", "The total is 500 PLN.")],
+        answer=answer,
+        retry_count=retry_count,
+        retrieval_history=[
+            {"query": q, "chunk_ids": ["c001"], "top_score": 0.9, "timestamp": ""}
+            for q in queries
+        ],
+        invalid_citations=rejected,
+    )
+    result = evaluate_single_query(item, state)
+    assert result.passed is passes
+    ret, gen = compute_aggregate_metrics([result], [item])
+    assert gen.overall_accuracy == float(passes)
+    report = EvaluationReport(
+        timestamp="2026-01-01",
+        total_queries=1,
+        retrieval=ret,
+        generation=gen,
+        query_results=[result],
+    )
+    markdown = generate_markdown_report(report)
+    assert ("**PASS**" if passes else "**FAIL**") in markdown
+    assert f"**Cases passed** {int(passes)}/1" in markdown
+
+
+def test_clarification_requires_a_visible_question() -> None:
+    item = _make_eval_item(category="ambiguous", expected_behavior="clarify")
+    question = "Which invoice are you asking about?"
+    state = _make_state(evidence_status="ambiguous", clarification_question=question)
+    assert not evaluate_single_query(item, state).passed
+    state["answer"] = question
+    assert evaluate_single_query(item, state).passed
 
 
 # ===========================================================================
@@ -219,9 +277,10 @@ def test_retrieval_miss_does_not_mask_correct_abstain() -> None:
     # No documents retrieved — simulates retrieval miss
     state = _make_state(
         documents=[],
-        answer="",
+        answer="The collection does not include any salary information.",
         citations=[],
         evidence_status="lacks_evidence",
+        missing_evidence=["Salary information"],
         step_count=1,
     )
     # Unanswerable item with expected source (retrieval should have found it,
@@ -247,6 +306,9 @@ def test_retrieval_miss_does_not_mask_correct_abstain() -> None:
         "Retrieval hit should be False — relevant source was not retrieved"
     )
     assert result.actual_behavior == "abstain"
+    assert result.passed
+    state["answer"] = ""
+    assert not evaluate_single_query(item, state).passed
 
 
 # ===========================================================================
@@ -324,6 +386,7 @@ def test_compute_aggregate_metrics_decoupled() -> None:
             expected_behavior="abstain",
             actual_behavior="abstain",
             behavior_correct=True,
+            passed=True,
             retrieval_hit=False,  # ← retrieval error
             retrieval_precision=0.0,
             reciprocal_rank=0.0,
@@ -392,7 +455,7 @@ def test_generate_markdown_report_has_required_sections() -> None:
 
     md = generate_markdown_report(report)
 
-    assert "# Raport Ewaluacji RAG" in md
+    assert "# RAG Evaluation Report" in md
     assert "Hit Rate" in md
     assert "Precision@k" in md
     assert "MRR" in md
@@ -400,9 +463,9 @@ def test_generate_markdown_report_has_required_sections() -> None:
     assert "Citation Precision" in md
     assert "Abstention Accuracy" in md
     assert "Overall Accuracy" in md
-    assert "Szczegółowe Wyniki" in md
-    assert "Analiza błędów" in md
-    assert "tryb heurystyczny" in md
+    assert "Per-question results" in md
+    assert "Failure analysis" in md
+    assert "heuristic mode" in md
 
 
 # ===========================================================================
@@ -487,5 +550,5 @@ def test_run_rag_evaluation_writes_report(tmp_path: Path) -> None:
 
     assert report_path.exists(), "Markdown report file must be written"
     contents = report_path.read_text(encoding="utf-8")
-    assert "# Raport Ewaluacji RAG" in contents
+    assert "# RAG Evaluation Report" in contents
     assert len(contents) > 200

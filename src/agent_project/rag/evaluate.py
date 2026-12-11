@@ -3,32 +3,33 @@
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import unicodedata
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from urllib.parse import urlsplit
 
-from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field
 
-from agent_project.llm import ModelClient, OpenRouterClient
-from agent_project.rag.citations import verify_and_filter_citations
+from agent_project.llm import ModelClient
+from agent_project.rag.citations import (
+    build_valid_identifier_set,
+    verify_and_filter_citations,
+)
 from agent_project.rag.eval_dataset import (
     DEFAULT_EVAL_DATASET_PATH,
     EvalQueryItem,
     load_evaluation_dataset,
 )
 from agent_project.rag.graph import run_rag_pipeline
+from agent_project.rag.local_model import create_local_rag_client
 from agent_project.rag.state import RAGState, RetrievalRecord
 from agent_project.rag.vector_store import (
     VectorStore,
     build_vector_store_from_directory,
 )
 
-DEFAULT_REPORT_PATH = Path("evidence/rag_evaluation_report.md")
+DEFAULT_REPORT_PATH = Path("evidence/rag_evaluation_latest.md")
 _PLN_AMOUNT = re.compile(
     r"(?<![\w,.])([0-9]+(?: [0-9]{3})*(?:[,.][0-9]{2})?) *(?:pln|zł)\b"
 )
@@ -88,7 +89,7 @@ class GenerationMetrics(BaseModel):
     overall_accuracy: float = Field(
         ge=0.0,
         le=1.0,
-        description="Overall fraction of queries where behavior matched expectation",
+        description="Fraction of questions passing all applicable case checks",
     )
     total_generation_queries: int = Field(
         ge=0,
@@ -118,6 +119,8 @@ class QueryEvaluationResult(BaseModel):
     answer_text: str
     step_count: int
     notes: str = ""
+    passed: bool = False
+    retrieval_applicable: bool = True
     grounded_answer: bool = False
     answer_mode: str | None = None
     retrieval_history: list[RetrievalRecord] = Field(default_factory=list)
@@ -182,12 +185,16 @@ def evaluate_single_query(
         reciprocal_rank = 1.0
 
     # 2. Generation Metrics Evaluation
-    answer = final_state.get("answer") or ""
-    citations = final_state.get("citations", [])
+    answer = (final_state.get("answer") or "").strip()
+    history = final_state.get("retrieval_history", [])
     evidence_status = final_state.get("evidence_status")
 
     verification = verify_and_filter_citations(answer, documents)
-    citations_valid = verification.is_valid
+    invalid_citations = sorted(
+        set(verification.invalid_citations)
+        | set(final_state.get("invalid_citations", []))
+    )
+    citations_valid = not invalid_citations
 
     # Map state to actual behavior
     if evidence_status == "ambiguous":
@@ -206,7 +213,14 @@ def evaluate_single_query(
     # Behavior correctness
     is_answer = actual_behavior in {"answer", "rewrite_and_answer"}
     expects_answer = item.expected_behavior in {"answer", "rewrite_and_answer"}
-    if expects_answer:
+    if item.expected_behavior == "rewrite_and_answer":
+        behavior_correct = (
+            actual_behavior == "rewrite_and_answer"
+            and len(history) == 2
+            and all(search["query"].strip() for search in history)
+            and history[0]["query"].strip() != history[1]["query"].strip()
+        )
+    elif expects_answer:
         behavior_correct = is_answer
     else:
         behavior_correct = actual_behavior == item.expected_behavior
@@ -236,27 +250,56 @@ def evaluate_single_query(
         notes_list.append("Retrieval miss: relevant source not retrieved.")
     if not citations_valid:
         notes_list.append(
-            f"Hallucinated citations: {verification.invalid_citations}."
+            f"Invalid citations: {', '.join(invalid_citations)}."
         )
     if not behavior_correct:
-        notes_list.append(
-            f"Behavior mismatch: expected {item.expected_behavior}, "
-            f"got {actual_behavior}."
-        )
+        if actual_behavior == item.expected_behavior:
+            notes_list.append("Retry requires two distinct recorded searches.")
+        else:
+            notes_list.append(
+                f"Behavior mismatch: expected {item.expected_behavior}, "
+                f"got {actual_behavior}."
+            )
     expected_chunks = set(item.relevant_chunks)
     if expects_answer and expected_chunks - set(retrieved_chunk_ids):
         notes_list.append("Missing evidence fragments at retrieval.")
     if expects_answer and is_answer and fact_coverage < 1:
         notes_list.append("Answer omits expected facts.")
-    relevant_citations = (
-        {chunk.casefold() for chunk in expected_chunks}.issubset(
-            tag.casefold() for tag in verification.valid_citations
+    cited_ids = {tag.casefold() for tag in verification.valid_citations}
+    if expected_chunks:
+        relevant_citations = {chunk.casefold() for chunk in expected_chunks}.issubset(
+            cited_ids
         )
-        if expected_chunks
-        else bool(verification.valid_citations)
-    )
+    elif item.relevant_sources:
+        expected_documents = [
+            doc for doc in documents if doc.source.lower() in expected_srcs
+        ]
+        relevant_citations = bool(
+            cited_ids & build_valid_identifier_set(expected_documents)
+        )
+    else:
+        relevant_citations = bool(cited_ids)
     if expects_answer and is_answer and not relevant_citations:
         notes_list.append("Answer does not cite the expected evidence.")
+
+    grounded_answer = (
+        expects_answer and is_answer and fact_coverage == 1
+        and citations_valid and relevant_citations
+    )
+    message_ok = False
+    if behavior_correct and item.expected_behavior == "abstain":
+        missing = final_state.get("missing_evidence") or []
+        message_ok = bool(answer) and any(term.strip() for term in missing)
+        if not message_ok:
+            notes_list.append("Abstention needs a message naming missing evidence.")
+    if behavior_correct and item.expected_behavior == "clarify":
+        question = (final_state.get("clarification_question") or "").strip()
+        message_ok = bool(question) and question == answer and "?" in question
+        if not message_ok:
+            notes_list.append("Clarification must present the question to the user.")
+    if not expects_answer and verification.has_citations:
+        message_ok = False
+        notes_list.append("Refusal or clarification contains citations.")
 
     return QueryEvaluationResult(
         query_id=item.id,
@@ -270,18 +313,17 @@ def evaluate_single_query(
         retrieval_hit=hit,
         retrieval_precision=round(prec, 4),
         reciprocal_rank=round(reciprocal_rank, 4),
-        citations=citations,
+        citations=verification.valid_citations,
         citations_valid=citations_valid,
         fact_coverage=round(fact_coverage, 4),
         answer_text=answer,
         step_count=final_state.get("step_count", 0),
         notes=" ".join(notes_list),
-        grounded_answer=(
-            expects_answer and is_answer and fact_coverage == 1
-            and citations_valid and relevant_citations
-        ),
+        passed=behavior_correct and (grounded_answer if expects_answer else message_ok),
+        retrieval_applicable=bool(item.relevant_sources),
+        grounded_answer=grounded_answer,
         answer_mode=final_state.get("answer_mode"),
-        retrieval_history=final_state.get("retrieval_history", []),
+        retrieval_history=history,
     )
 
 
@@ -329,7 +371,7 @@ def compute_aggregate_metrics(
         else 1.0
     )
 
-    cited_subset = [r for r in results if len(r.citations) > 0]
+    cited_subset = [r for r in results if r.citations or not r.citations_valid]
     citation_prec = (
         sum(1.0 for r in cited_subset if r.citations_valid) / len(cited_subset)
         if cited_subset
@@ -337,21 +379,21 @@ def compute_aggregate_metrics(
     )
 
     abstain_acc = (
-        sum(1.0 for r in unanswerable_subset if r.actual_behavior == "abstain")
+        sum(r.passed for r in unanswerable_subset)
         / len(unanswerable_subset)
         if unanswerable_subset
         else 1.0
     )
 
     clarify_acc = (
-        sum(1.0 for r in ambiguous_subset if r.actual_behavior == "clarify")
+        sum(r.passed for r in ambiguous_subset)
         / len(ambiguous_subset)
         if ambiguous_subset
         else 1.0
     )
 
     overall_acc = (
-        sum(1.0 for r in results if r.behavior_correct) / len(results) if results else 0
+        sum(r.passed for r in results) / len(results) if results else 0
     )
 
     generation_metrics = GenerationMetrics(
@@ -370,64 +412,64 @@ def generate_markdown_report(report: EvaluationReport) -> str:
     """Render comprehensive Markdown evaluation report."""
     ret = report.retrieval
     gen = report.generation
-    answerable = [
-        q for q in report.query_results if q.expected_behavior in {
-            "answer", "rewrite_and_answer"
-        }
-    ]
-    grounded = [q for q in answerable if q.grounded_answer]
-    recovered = [
-        q for q in grounded
-        if q.category == "bounded_search" and q.actual_behavior == "rewrite_and_answer"
-    ]
+    passed = sum(case.passed for case in report.query_results)
     lines = [
-        "# Raport Ewaluacji RAG",
+        "# RAG Evaluation Report",
         "",
-        f"- **Data wykonania** {report.timestamp}",
-        f"- **Model** {report.model or 'tryb heurystyczny'}",
-        f"- **Liczba pytań** {report.total_queries}",
+        f"- **Run time** {report.timestamp}",
+        f"- **Model** {report.model or 'heuristic mode'}",
+        f"- **Cases passed** {passed}/{report.total_queries}",
         "",
-        "## Jakość wyszukiwania",
+        "## Retrieval",
         "",
-        f"- Hit Rate (dokument źródłowy) {ret.hit_rate:.1%}",
+        f"- Hit Rate across cases with expected sources {ret.hit_rate:.1%}",
         f"- Precision@k {ret.precision_at_k:.1%}",
         f"- MRR {ret.mrr:.4f}",
         "",
-        "## Jakość odpowiedzi i decyzji",
+        "## Answer quality",
         "",
         f"- Fact Coverage {gen.fact_coverage_rate:.1%}",
-        f"- Citation Precision (identyfikatory źródeł) {gen.citation_precision:.1%}",
+        f"- Citation Precision {gen.citation_precision:.1%} (cases with citations)",
         f"- Abstention Accuracy {gen.abstention_accuracy:.1%}",
-        f"- Clarify Accuracy {gen.clarification_accuracy:.1%}",
-        f"- Overall Accuracy (decyzje grafu) {gen.overall_accuracy:.1%}",
-        f"- Odpowiedzi z faktami i cytowaniem {len(grounded)}/{len(answerable)}",
-        f"- W tym trudniejsze pytania po ponowieniu {len(recovered)}",
+        f"- Clarification Accuracy {gen.clarification_accuracy:.1%}",
+        f"- Overall Accuracy (all applicable checks) {gen.overall_accuracy:.1%}",
         "",
-        "## Szczegółowe Wyniki",
+        "## Per-question results",
         "",
+        "| Case | Expected | Observed | Source hit | Searches | Facts "
+        "| Citations | Result |",
+        "|---|---|---|---|---:|---:|---|---|",
     ]
 
     for item in report.query_results:
-        lines.extend([
-            f"### {item.query_id}",
-            "",
-            f"- Pytanie: {item.query_text}",
-            f"- Decyzja `{item.actual_behavior}`"
-            f" (oczekiwano `{item.expected_behavior}`)",
-            f"- Tryb odpowiedzi: {item.answer_mode or '—'}",
-            f"- Pokrycie faktów: {item.fact_coverage:.1%}",
-            f"- Cytowania: {', '.join(item.citations) or '—'}",
-        ])
-        for attempt in item.retrieval_history:
-            ids = ", ".join(attempt["chunk_ids"]) or "—"
-            lines.append(f"- Wyszukiwanie: „{attempt['query']}” → {ids}")
-        lines.extend(["", item.answer_text, ""])
+        answer_expected = item.expected_behavior in {"answer", "rewrite_and_answer"}
+        source_hit = "—"
+        if item.retrieval_applicable:
+            source_hit = "yes" if item.retrieval_hit else "no"
+        facts = f"{item.fact_coverage:.0%}" if answer_expected else "—"
+        citations = ", ".join(item.citations) or "—"
+        if not item.citations_valid:
+            citations += " (invalid citation attempted)"
+        verdict = "PASS" if item.passed else "FAIL"
+        lines.append(
+            f"| `{item.query_id}` | `{item.expected_behavior}` | "
+            f"`{item.actual_behavior}` | {source_hit} | "
+            f"{len(item.retrieval_history)} | "
+            f"{facts} | {citations} | **{verdict}** |"
+        )
 
-    lines.extend(["## Analiza błędów", ""])
-    failures = [q for q in report.query_results if q.notes]
-    lines.extend(f"- `{q.query_id}` — {q.notes}" for q in failures)
+    lines.extend(["", "## Failure analysis", ""])
+    failures = [item for item in report.query_results if not item.passed]
+    for item in failures:
+        history = " → ".join(
+            "[" + (", ".join(attempt["chunk_ids"]) or "no results") + "]"
+            for attempt in item.retrieval_history
+        )
+        lines.append(
+            f"- `{item.query_id}` — {item.notes} Retrieved chunks {history or '—'}."
+        )
     if not failures:
-        lines.append("Kryteria szczegółowe nie wykazały błędów w tym przebiegu.")
+        lines.append("All cases met their applicable checks.")
     return "\n".join(lines) + "\n"
 
 
@@ -504,19 +546,10 @@ def main() -> None:
 
     client = None
     if args.mode == "local":
-        load_dotenv()
-        base_url = os.getenv("LLM_BASE_URL", "")
-        endpoint = urlsplit(base_url)
-        if endpoint.scheme not in {"http", "https"} or endpoint.hostname not in {
-            "127.0.0.1", "localhost", "::1",
-        }:
-            parser.error("--mode local requires a loopback LLM_BASE_URL")
-        model = os.getenv("MODEL_NAME")
-        if not model:
-            parser.error("--mode local requires MODEL_NAME")
-        client = OpenRouterClient(
-            base_url=base_url, model=model, api_key="local", reasoning_effort="none"
-        )
+        try:
+            client = create_local_rag_client()
+        except ValueError as exc:
+            parser.error(str(exc))
 
     report = run_rag_evaluation(
         dataset_path=args.dataset,

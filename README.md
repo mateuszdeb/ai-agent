@@ -329,6 +329,20 @@ This generates deterministic execution traces in JSONL:
 - `evidence/trace_rag_grounded.jsonl`: Trace for query with verified citations (`utility_contracts_faq#001`).
 - `evidence/trace_rag_abstain.jsonl`: Trace for unanswerable query with named missing evidence (`kryptowalut`).
 
+Run the Spotify retry with local Gemma and the FastEmbed index. Choose a fresh
+output path to keep earlier traces.
+
+```bash
+uv run python -m agent_project.rag.demo --local-retry --output-retry /tmp/rag-retry.jsonl
+```
+
+In the [recorded retry](evidence/trace_rag_retry.jsonl), the first search found
+the definition of a duplicate charge. Gemma identified the missing complaint
+procedure. The graph ran
+`retrieve → grade_evidence → rewrite_query → retrieve → grade_evidence → generate_answer`.
+The domain rewrite brought in `subscriptions_policy#003`, and Gemma cited it
+in the answer. The trace records the assessment and rewrite sources.
+
 ### Running the Evaluation Benchmark (`agent_project.rag.evaluate`)
 
 Run the same 10 questions with the configured local Gemma and the deterministic
@@ -340,12 +354,15 @@ uv run python -m agent_project.rag.evaluate --mode local --report /tmp/rag-local
 uv run python -m agent_project.rag.evaluate --mode heuristic --report /tmp/rag-heuristic.md
 ```
 
-Reports show retrieval metrics, clarification and abstention accuracy, and which
-answers include both the expected facts and the relevant citations.
-Per-question results include the search queries, retrieved fragments, and whether
-the answer came from the model, the heuristic mode, or a fallback. The fact rubric
-normalizes PLN amounts and groups equivalent phrases. It checks the fixed benchmark
-and uses explicit aliases for paraphrases.
+Reports show the expected and observed behavior, retrieval, facts, citations,
+and a per-question `PASS` or `FAIL`. Answer cases require the expected facts and
+valid citations. The designated retry case also requires two recorded searches
+with different queries. The high-bill PGE case accepts a direct answer when
+the first search finds the procedure. The fact rubric normalizes PLN amounts
+and groups equivalent phrases.
+
+See the recorded [local-model results](evidence/rag_evaluation_local.md) and
+[heuristic results](evidence/rag_evaluation_heuristic.md).
 
 See the [first RAG quality iteration report](evidence/rag_iteration_1.md) for
 the before-and-after results with local Gemma.

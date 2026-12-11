@@ -40,10 +40,15 @@ class RAGState(TypedDict):
     retrieval_history: list[RetrievalRecord]
     documents: list[DocumentChunk]
     evidence_status: EvidenceStatus | None
+    evidence_assessment: NotRequired[dict[str, str]]
+    rewrite_source: NotRequired[
+        Literal["domain_rule", "model", "heuristic", "fallback"]
+    ]
     retry_count: int
     answer: str | None
     answer_mode: NotRequired[Literal["model", "heuristic", "fallback"]]
     citations: list[str]
+    invalid_citations: NotRequired[list[str]]
     missing_evidence: list[str] | None
     clarification_question: str | None
     step_count: int

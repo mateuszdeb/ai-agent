@@ -14,7 +14,8 @@ from agent_project.rag.citations import (
     verify_and_filter_citations,
 )
 from agent_project.rag.graph import compile_rag_graph
-from agent_project.rag.state import RAGState, create_initial_state
+from agent_project.rag.local_model import create_local_rag_client
+from agent_project.rag.state import RAGState, RetrievalRecord, create_initial_state
 from agent_project.rag.vector_store import (
     VectorStore,
     build_vector_store_from_directory,
@@ -23,6 +24,9 @@ from agent_project.tracing import append_trace_record, make_trace_record
 
 DEFAULT_GROUNDED_TRACE_PATH = Path("evidence/trace_rag_grounded.jsonl")
 DEFAULT_ABSTAIN_TRACE_PATH = Path("evidence/trace_rag_abstain.jsonl")
+DEFAULT_RETRY_TRACE_PATH = Path("evidence/trace_rag_retry.jsonl")
+DEFAULT_RETRY_QUERY = "Co zrobić gdy Spotify pobrało opłatę dwa razy w odstępie doby?"
+RETRY_PROCEDURE_CHUNK = "subscriptions_policy#003"
 
 DEFAULT_GROUNDED_QUERY = (
     "Ile dni wynosi termin płatności faktury za energię elektryczną "
@@ -49,6 +53,10 @@ class DemoCaseResult(BaseModel):
     step_count: int
     executed_nodes: list[str]
     trace_path: str
+    first_evidence_assessment: dict[str, str] | None = None
+    first_missing_evidence: list[str] = Field(default_factory=list)
+    retrieval_history: list[RetrievalRecord] = Field(default_factory=list)
+    answer_mode: str | None = None
 
 
 def _serialize_value(value: Any) -> Any:
@@ -86,6 +94,8 @@ def run_demo_case(
                 "case_name": case_name,
                 "query": query,
                 "top_k": top_k,
+                "model": getattr(client, "model", None),
+                "provider": getattr(client, "provider", None),
             },
         ),
     )
@@ -99,11 +109,16 @@ def run_demo_case(
 
     accumulated_state: RAGState = dict(initial_state)  # type: ignore[arg-type]
     executed_nodes: list[str] = []
+    first_evidence_assessment = None
+    first_missing_evidence = []
 
     for event in compiled_graph.stream(initial_state):
         for node_name, updates in event.items():
             executed_nodes.append(node_name)
             accumulated_state.update(updates)
+            if node_name == "grade_evidence" and not accumulated_state["retry_count"]:
+                first_evidence_assessment = accumulated_state.get("evidence_assessment")
+                first_missing_evidence = accumulated_state.get("missing_evidence") or []
 
             payload = {
                 "case_name": case_name,
@@ -122,6 +137,11 @@ def run_demo_case(
     verification: VerificationResult = verify_and_filter_citations(
         answer, documents
     )
+    invalid_citations = sorted(
+        set(verification.invalid_citations)
+        | set(accumulated_state.get("invalid_citations", []))
+    )
+    citations_valid = not invalid_citations
 
     append_trace_record(
         out_path,
@@ -129,11 +149,11 @@ def run_demo_case(
             "citation_verification",
             {
                 "case_name": case_name,
-                "is_valid": verification.is_valid,
+                "is_valid": citations_valid,
                 "valid_citations": verification.valid_citations,
-                "invalid_citations": verification.invalid_citations,
-                "removed_citations": verification.removed_citations,
-                "hallucination_detected": verification.hallucination_detected,
+                "invalid_citations": invalid_citations,
+                "removed_citations": invalid_citations,
+                "hallucination_detected": bool(invalid_citations),
                 "has_citations": verification.has_citations,
             },
         ),
@@ -150,7 +170,7 @@ def run_demo_case(
             {
                 "case_name": case_name,
                 "evidence_status": evidence_status,
-                "citations_valid": verification.is_valid,
+                "citations_valid": citations_valid,
                 "step_count": accumulated_state.get("step_count", 0),
                 "executed_nodes": executed_nodes,
             },
@@ -163,11 +183,35 @@ def run_demo_case(
         evidence_status=evidence_status,
         answer=answer,
         citations=citations,
-        citations_valid=verification.is_valid,
+        citations_valid=citations_valid,
         missing_evidence=missing,
         step_count=accumulated_state.get("step_count", 0),
         executed_nodes=executed_nodes,
         trace_path=str(out_path),
+        first_evidence_assessment=first_evidence_assessment,
+        first_missing_evidence=first_missing_evidence,
+        retrieval_history=accumulated_state["retrieval_history"],
+        answer_mode=accumulated_state.get("answer_mode"),
+    )
+
+
+def retry_demo_passed(result: DemoCaseResult) -> bool:
+    assessment = result.first_evidence_assessment or {}
+    searches = result.retrieval_history
+    return (
+        assessment.get("source") == "model"
+        and assessment.get("status") in {"need_better_query", "lacks_evidence"}
+        and any(term.strip() for term in result.first_missing_evidence)
+        and result.executed_nodes[:4]
+        == ["retrieve", "grade_evidence", "rewrite_query", "retrieve"]
+        and len(searches) == 2
+        and searches[0]["query"] != searches[1]["query"]
+        and RETRY_PROCEDURE_CHUNK not in searches[0]["chunk_ids"]
+        and RETRY_PROCEDURE_CHUNK in searches[1]["chunk_ids"]
+        and result.evidence_status == "complete"
+        and result.answer_mode == "model"
+        and result.citations_valid
+        and RETRY_PROCEDURE_CHUNK in result.citations
     )
 
 
@@ -207,7 +251,17 @@ def run_rag_demo(
 def main() -> None:
     """Run the RAG demonstration from the command line."""
     parser = argparse.ArgumentParser(
-        description="Demonstrate grounded RAG answers and abstention."
+        description="Demonstrate grounded RAG answers, abstention, or a live retry."
+    )
+    parser.add_argument(
+        "--local-retry", action="store_true",
+        help="Run the Spotify retry with local Gemma",
+    )
+    parser.add_argument(
+        "--output-retry",
+        type=Path,
+        default=DEFAULT_RETRY_TRACE_PATH,
+        help="Path for the local retry execution trace JSONL",
     )
     parser.add_argument(
         "--output-grounded",
@@ -234,6 +288,26 @@ def main() -> None:
         help="Query for abstention demonstration",
     )
     args = parser.parse_args()
+
+    if args.local_retry:
+        if args.output_retry.exists():
+            parser.error("--output-retry already exists; choose a fresh path")
+        try:
+            client = create_local_rag_client()
+        except ValueError as exc:
+            parser.error(str(exc))
+        result = run_demo_case(
+            case_name="local_spotify_retry",
+            query=DEFAULT_RETRY_QUERY,
+            trace_path=args.output_retry,
+            vector_store=build_vector_store_from_directory("data/documents"),
+            client=client,
+        )
+        print(f"Trace: {result.trace_path}")
+        print(f"Executed nodes: {' -> '.join(result.executed_nodes)}")
+        if not retry_demo_passed(result):
+            raise SystemExit("The trace did not show a grounded local-model retry.")
+        return
 
     print("=" * 70)
     print("      RAG DEMONSTRATION: GROUNDED ANSWERS AND ABSTENTION")

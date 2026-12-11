@@ -66,6 +66,7 @@ def generate_grounded_answer_node(
     """LangGraph node: Generate an answer with verified citation tags."""
     query = state.get("original_query", state["query"])
     documents = state.get("documents", [])
+    invalid_citations = []
 
     if client is None:
         answer_text, citations = _deterministic_grounded_synthesis(query, documents)
@@ -92,6 +93,7 @@ def generate_grounded_answer_node(
         except Exception:
             raw_text = ""
         verification = verify_and_filter_citations(raw_text, documents)
+        invalid_citations = verification.invalid_citations
         if verification.valid_citations:
             answer_text = verification.cleaned_answer
             citations = verification.valid_citations
@@ -104,6 +106,7 @@ def generate_grounded_answer_node(
         "answer": answer_text,
         "answer_mode": answer_mode,
         "citations": citations,
+        "invalid_citations": invalid_citations,
         "step_count": state.get("step_count", 0) + 1,
     }
 

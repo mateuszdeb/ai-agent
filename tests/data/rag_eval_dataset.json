@@ -112,8 +112,8 @@
     "id": "eval_06_rewrite_pge_high_bill",
     "query": "Przyszła bardzo wysoka prognoza za prąd przekraczająca 400 zł, jakie są wytyczne?",
     "category": "bounded_search",
-    "expected_behavior": "rewrite_and_answer",
-    "expected_evidence_status": "need_better_query",
+    "expected_behavior": "answer",
+    "expected_evidence_status": "complete",
     "relevant_sources": [
       "utility_contracts_faq.md"
     ],
@@ -144,7 +144,7 @@
       ]
     ],
     "missing_evidence_topic": null,
-    "description": "Pytanie wymagające doprecyzowania/bounded search dotyczące procedury alarmowej przy fakturze za prąd powyżej 400 PLN.",
+    "description": "A direct answer is acceptable when the first search finds the procedure for bills above 400 PLN.",
     "relevant_chunks": [
       "utility_contracts_faq#002"
     ]

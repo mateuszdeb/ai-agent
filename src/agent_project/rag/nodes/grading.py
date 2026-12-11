@@ -6,7 +6,7 @@ import json
 import re
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from agent_project.llm import ModelClient
 from agent_project.rag.chunking import DocumentChunk
@@ -31,6 +31,7 @@ class EvidenceGradeResult(BaseModel):
     """Structured evaluation of retrieved evidence against user query."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    _source: str = PrivateAttr(default="heuristic")
 
     status: EvidenceStatus = Field(
         description="One of: complete, need_better_query, ambiguous, lacks_evidence"
@@ -170,11 +171,15 @@ def evaluate_evidence(
         match = re.search(r"\{.*\}", text, re.DOTALL)
         if match:
             parsed = json.loads(match.group(0))
-            return EvidenceGradeResult.model_validate(parsed)
+            grade = EvidenceGradeResult.model_validate(parsed)
+            grade._source = "model"
+            return grade
     except Exception:
         pass
 
-    return _heuristic_grade(query, documents, retry_count=retry_count)
+    grade = _heuristic_grade(query, documents, retry_count=retry_count)
+    grade._source = "fallback"
+    return grade
 
 
 def _domain_search_query(query: str) -> str | None:
@@ -223,6 +228,11 @@ def grade_evidence_node(
 
     return {
         "evidence_status": status,
+        "evidence_assessment": {
+            "source": grade._source,
+            "status": grade.status,
+            "reason": grade.reason,
+        },
         "missing_evidence": grade.missing_evidence,
         "clarification_question": grade.clarification_question,
         "step_count": state.get("step_count", 0) + 1,
@@ -240,6 +250,7 @@ def rewrite_query_node(
     missing = state.get("missing_evidence") or []
 
     rewritten = _domain_search_query(current_query)
+    rewrite_source = "domain_rule" if rewritten is not None else "heuristic"
     if rewritten is None and client is not None:
         prompt = (
             f"Oryginalne zapytanie: {current_query}\n"
@@ -256,10 +267,13 @@ def rewrite_query_node(
             text = (resp.get("text") or "").strip().strip('"')
             if text:
                 rewritten = text
+                rewrite_source = "model"
             else:
                 rewritten = f"{current_query} szczegóły i regulacje"
+                rewrite_source = "fallback"
         except Exception:
             rewritten = f"{current_query} szczegóły i regulacje"
+            rewrite_source = "fallback"
     if rewritten is None:
         # Deterministic query expansion
         low_q = current_query.lower()
@@ -271,6 +285,7 @@ def rewrite_query_node(
 
     return {
         "query": rewritten,
+        "rewrite_source": rewrite_source,
         "original_query": current_query,
         "retry_count": retry_count + 1,
         "step_count": state.get("step_count", 0) + 1,
