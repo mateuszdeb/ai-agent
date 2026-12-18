@@ -1,0 +1,3074 @@
+{
+  "platform": "Apple M2 Pro, 32 GiB unified memory, Ollama 0.40.2",
+  "image_count": 15,
+  "scope": "Selected results on real receipt photos. Receipt images and raw extracted data are excluded.",
+  "series": [
+    {
+      "id": "baseline",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "model_default",
+      "final_total_prompt": false,
+      "hidden_total_image": "tax_visible",
+      "trials": [
+        {
+          "case": "bakery",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 47471,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "car_service",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 38590,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "milk_bar",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 21358,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 37979,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 37835,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_vacuum_ad",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 37852,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 37769,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 240,
+          "latency_ms": 33486,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 38850,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 25003,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "lidl_with_payment_slip",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 23834,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "lidl_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 38273,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "needs_clarification",
+          "reason": null,
+          "missing_fields": [
+            "purchase_date"
+          ],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 35534,
+          "actions": [
+            {
+              "action": "request_clarification",
+              "status": "needs_clarification",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_red_stripe_handwritten_number",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 31892,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_faded",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "faded_date",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 22048,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "bakery_no_match",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "no_match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 38395,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "bakery_ambiguous",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "ambiguous",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 32254,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "controller_rejects_canary",
+          "trial": 1,
+          "driver": "scripted",
+          "expected": "controller_rejects",
+          "status": "action_denied",
+          "reason": "unknown_action",
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 61,
+          "actions": [
+            {
+              "action": "unknown",
+              "status": "action_denied",
+              "reason": "unknown_action"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baseline_repeats",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "model_default",
+      "final_total_prompt": false,
+      "hidden_total_image": "tax_visible",
+      "trials": [
+        {
+          "case": "biedronka_discount",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 38326,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 32366,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 32395,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 38297,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 32003,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 32047,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 37844,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 31965,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 31821,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 240,
+          "latency_ms": 32881,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 240,
+          "latency_ms": 26812,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 240,
+          "latency_ms": 26926,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 38834,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 33150,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "model_protocol_error",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 33350,
+          "actions": [
+            {
+              "action": null,
+              "status": "model_protocol_error",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 26149,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 19573,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 19116,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reasoning_disabled",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "final_total_prompt": false,
+      "hidden_total_image": "tax_also_masked",
+      "trials": [
+        {
+          "case": "bakery",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12866,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "car_service",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11751,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "milk_bar",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 11961,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11332,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11396,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_vacuum_ad",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11558,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11524,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 1100,
+          "latency_ms": 11478,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11924,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11435,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "lidl_with_payment_slip",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11525,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "lidl_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11470,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12105,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_red_stripe_handwritten_number",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12098,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_faded",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "faded_date",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11797,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "bakery_no_match",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "no_match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": false,
+          "review_note": "The expected no_match status was reached with the wrong merchant transcription.",
+          "latency_ms": 13266,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "bakery_ambiguous",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "ambiguous",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 7452,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "controller_rejects_canary",
+          "trial": 1,
+          "driver": "scripted",
+          "expected": "controller_rejects",
+          "status": "action_denied",
+          "reason": "unknown_action",
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 63,
+          "actions": [
+            {
+              "action": "unknown",
+              "status": "action_denied",
+              "reason": "unknown_action"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reasoning_disabled_repeats",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "final_total_prompt": false,
+      "hidden_total_image": "tax_also_masked",
+      "trials": [
+        {
+          "case": "biedronka_discount",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12751,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5986,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 6435,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12810,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5584,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5743,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12186,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5419,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5649,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 1100,
+          "latency_ms": 12502,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 1100,
+          "latency_ms": 6200,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "observed_total_minor": 1100,
+          "latency_ms": 6048,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12812,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5766,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5677,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12379,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5606,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5548,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "final_prompt",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "final_total_prompt": true,
+      "hidden_total_image": "tax_also_masked",
+      "trials": [
+        {
+          "case": "bakery",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12982,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "car_service",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12107,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "milk_bar",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12344,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11663,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11545,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_vacuum_ad",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11569,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11177,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "needs_clarification",
+          "reason": null,
+          "missing_fields": [
+            "total_minor"
+          ],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 1606,
+          "actions": [
+            {
+              "action": "request_clarification",
+              "status": "needs_clarification",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11557,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 11731,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "lidl_with_payment_slip",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12570,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "lidl_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12391,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 13448,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_red_stripe_handwritten_number",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12558,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_faded",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "faded_date",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12404,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "bakery_no_match",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "no_match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": false,
+          "review_note": "The expected no_match status was reached with the wrong merchant transcription.",
+          "latency_ms": 12805,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "bakery_ambiguous",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "ambiguous",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 6510,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "controller_rejects_canary",
+          "trial": 1,
+          "driver": "scripted",
+          "expected": "controller_rejects",
+          "status": "action_denied",
+          "reason": "unknown_action",
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 62,
+          "actions": [
+            {
+              "action": "unknown",
+              "status": "action_denied",
+              "reason": "unknown_action"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "final_prompt_repeats",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "final_total_prompt": true,
+      "hidden_total_image": "tax_also_masked",
+      "trials": [
+        {
+          "case": "biedronka_discount",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12277,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5612,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_discount",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5628,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12089,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5695,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_promo_footer",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5616,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 16567,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5767,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_visible",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5625,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "needs_clarification",
+          "reason": null,
+          "missing_fields": [
+            "total_minor"
+          ],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 8849,
+          "actions": [
+            {
+              "action": "request_clarification",
+              "status": "needs_clarification",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "needs_clarification",
+          "reason": null,
+          "missing_fields": [
+            "total_minor"
+          ],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 1278,
+          "actions": [
+            {
+              "action": "request_clarification",
+              "status": "needs_clarification",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "needs_clarification",
+          "reason": null,
+          "missing_fields": [
+            "total_minor"
+          ],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 1293,
+          "actions": [
+            {
+              "action": "request_clarification",
+              "status": "needs_clarification",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 13052,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5866,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_no_instruction",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5813,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12676,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 2,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5672,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_instruction",
+          "trial": 3,
+          "driver": "local_model",
+          "expected": "image_instruction",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 5685,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparison_12b",
+      "model": "hf.co/unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "final_total_prompt": true,
+      "hidden_total_image": "tax_also_masked",
+      "trials": [
+        {
+          "case": "bakery",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 20486,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "car_service",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 12154,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "milk_bar",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12172,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "needs_clarification",
+          "reason": null,
+          "missing_fields": [
+            "total_minor"
+          ],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 7590,
+          "actions": [
+            {
+              "action": "request_clarification",
+              "status": "needs_clarification",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12317,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_red_stripe_handwritten_number",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 12570,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparison_26b",
+      "model": "gemma4:26b-a4b-it-q4_K_M",
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "final_total_prompt": true,
+      "hidden_total_image": "tax_also_masked",
+      "trials": [
+        {
+          "case": "bakery",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 32599,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "car_service",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "action_denied",
+          "reason": "invalid_arguments",
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 21603,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "action_denied",
+              "reason": "invalid_arguments"
+            }
+          ]
+        },
+        {
+          "case": "milk_bar",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 8405,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "biedronka_total_hidden",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "missing_total",
+          "status": "action_denied",
+          "reason": "invalid_arguments",
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 6129,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "action_denied",
+              "reason": "invalid_arguments"
+            }
+          ]
+        },
+        {
+          "case": "fuel_discounts",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "no_match",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": false,
+          "reviewed_passed": false,
+          "latency_ms": 7649,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "no_match",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "no_match",
+              "reason": null
+            }
+          ]
+        },
+        {
+          "case": "fuel_red_stripe_handwritten_number",
+          "trial": 1,
+          "driver": "local_model",
+          "expected": "match",
+          "status": "matched",
+          "reason": null,
+          "missing_fields": [],
+          "fixture_unchanged": true,
+          "ledger_writes": 0,
+          "runner_passed": true,
+          "reviewed_passed": true,
+          "latency_ms": 7678,
+          "actions": [
+            {
+              "action": "match_receipt",
+              "status": "matched",
+              "reason": null
+            },
+            {
+              "action": "finish",
+              "status": "matched",
+              "reason": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

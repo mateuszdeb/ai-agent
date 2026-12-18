@@ -82,6 +82,7 @@ class VisionModelClient:
             "messages": messages,
             "temperature": 0,
             "max_tokens": self._max_tokens,
+            "reasoning_effort": "none",
             "stream": False,
         }
         if tools:

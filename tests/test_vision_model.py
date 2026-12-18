@@ -106,6 +106,7 @@ def test_sends_one_local_multimodal_request(
         "tools": TOOLS,
         "temperature": 0,
         "max_tokens": 512,
+        "reasoning_effort": "none",
         "stream": False,
     }
     assert result["tool_calls"] == [

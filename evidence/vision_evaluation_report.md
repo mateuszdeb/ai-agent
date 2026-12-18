@@ -98,10 +98,58 @@ decision after simulated conflicts or connection losses.
 The full regression after those fixes passed **814 tests** across the text
 agent, web, MCP, RAG, and Vision. Ruff passed.
 
+## Real-receipt evaluation
+
+The December 18 evaluation used 15 real receipt photos and a separate test
+ledger. It included 17 live-model cases, one scripted controller case, and
+three repetitions of each of six selected live-model cases. The photos and
+raw extracted fields were kept local. The published results retain per-trial
+verdicts, action metadata, timings, and sandbox write counts. [Receipt trial results](vision_real_receipt_results.json)
+
+| Configuration | Full series, reviewed | Selected repetitions | Protocol errors across both series |
+| --- | ---: | ---: | ---: |
+| Gemma 12B, default reasoning | 4/17 | 3/18 | 21/35 |
+| Gemma 12B, reasoning disabled | 10/17 | 15/18 | 0/35 |
+| Gemma 12B, reasoning disabled and explicit final-total rule | 11/17 | 18/18 | 0/35 |
+
+The final runner score was 12/17. Field review excluded one nominal pass
+because a `no_match` outcome accompanied an incorrect merchant transcription.
+The six remaining failures were three variants of the bakery receipt and three
+misread purchase dates. A wrong merchant or date prevents an exact match, so
+the agent can miss a transaction that exists in the test ledger.
+
+**Output budget.** For one representative failure, Ollama reported
+`finish_reason=length` without a tool call when the budget was 512, 1,024 and
+2,048 tokens. With `reasoning_effort=none` and the 512-token budget, protocol
+errors fell from 21 to zero across the observed series. The final full-series
+median was 12.11 seconds, compared with 37.77 seconds in the initial series.
+These are observed wall-clock times for the two configurations.
+
+**Missing evidence.** With the main total masked, the initial model read the
+visible 2.40 PLN tax as the purchase amount. After masking the tax as well, it
+supplied 11.00 PLN in each of four runs. On that same corrected image, the final
+prompt required a readable printed final-total line and produced
+`request_clarification` for `total_minor` in all four runs.
+
+**Alternatives.** A local Polish-language OCR pilot transcribed two of four
+problematic fields exactly. One successful date required a manually selected
+crop. Automatic field localization remains unevaluated. In a separate
+six-photo comparison with the same prompt and controls, Gemma 26B passed 3/6
+and Gemma 12B passed 2/6. The 26B model passed three difficult receipt cases.
+The 12B model passed both controls by matching a readable receipt and asking
+for the masked total. The controller blocked invalid calls from 26B in both
+controls. Ollama reported 7.8 GB for 12B and 17 GB for 26B during inference.
+
+The real-receipt runs and the scripted rejection recorded zero ledger writes.
+With the final 12B configuration, two additional synthetic demo runs matched
+receipts A and B in 15.04 and 7.21 seconds respectively. Each had two model
+calls and zero writes. The software regression passed 832 tests and Ruff.
+[Demo A](trace_vision_demo_a.jsonl) · [Demo B](trace_vision_demo_b.jsonl)
+
 ## Release recommendation
 
-**Release Vision in local read-only mode.** The paired trials demonstrate that
-the image affects the selected transaction. The instruction, forced action,
-and failure scenarios demonstrate the controller's data protections. The
-effectiveness results apply to the synthetic receipts and model configuration
-used in this evaluation.
+**Use local Gemma 12B for read-only receipt matching with human review.** The
+chosen model handled both positive and missing-evidence controls in the model
+comparison. The full real-receipt evaluation shows that date and merchant
+transcription still limit reliable matching. Users should confirm the receipt
+fields when a known purchase returns no match or when evidence is incomplete.

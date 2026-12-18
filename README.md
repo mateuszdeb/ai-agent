@@ -398,8 +398,10 @@ request for clarification. Exit code 2 indicates an input or configuration
 error. Exit code 1 covers a blocked action, a step limit, or another failure,
 including a failure to save the trace.
 
-See the [Vision evaluation report](evidence/vision_evaluation_report.md) for
-the local model results and release recommendation.
+Vision uses local Gemma 12B with reasoning disabled and reads the printed final
+total. Real-receipt trials found that date and merchant transcription errors
+can prevent a match. See the [Vision evaluation report](evidence/vision_evaluation_report.md#real-receipt-evaluation)
+for the results, model comparison, and release recommendation.
 
 ### Vision architecture
 
